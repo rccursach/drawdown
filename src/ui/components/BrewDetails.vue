@@ -21,10 +21,12 @@ const grams = (value: number) => `${formatNumber(value, language.value)} g`
 const facts = computed(() => {
   const { recipe } = props.brew
   const { grind, temperature } = recipe
+  const accessories = recipe.accessoryIds.map(props.nameOf).filter(Boolean).join(', ')
   const setting = grind.setting && `${grind.setting} ${t(`recipe.${grind.unit}`)}`
   return [
     { label: t('brews.method'), value: props.nameOf(recipe.methodId) },
     { label: t('brews.filter'), value: props.nameOf(recipe.filterId) },
+    ...(accessories ? [{ label: t('brews.accessories'), value: accessories }] : []),
     { label: t('recipe.grinder'), value: [props.nameOf(grind.grinderId), setting].filter(Boolean).join(', ') },
     { label: t('recipe.temperature'), value: `${temperature.celsius} °C` },
     { label: t('brews.dose'), value: formatDose(recipe.coffeeGrams, recipe.waterGrams, language.value) },

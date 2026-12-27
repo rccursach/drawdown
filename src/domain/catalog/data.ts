@@ -6,7 +6,7 @@
  * the next free number in their range, wherever they sit in the list.
  *
  * Ranges: brands 1+, methods 1000+, filters 2000+, grinders 3000+,
- * varieties 4000+, processes 5000+.
+ * varieties 4000+, processes 5000+, accessories 6000+.
  */
 export type Row = readonly [shareCode: number, name: string]
 
@@ -60,6 +60,11 @@ export const BRANDS: readonly Row[] = [
   [47, 'xBloom'],
   [48, 'Xeoleo'],
   [49, 'Zerno'],
+  [51, 'Melodrip'],
+  [52, 'Gabi'],
+  [53, 'LilyDrip'],
+  [54, 'Nucleus'],
+  [55, 'Coffee Alive'],
   [50, 'Other'],
 ]
 
@@ -173,6 +178,14 @@ export const METHODS: Readonly<Record<string, readonly Row[]>> = {
   'Kono': [
     [1084, 'Meimon'],
     [1085, 'Other'],
+  ],
+  'LilyDrip': [
+    [1087, 'LilyDripper'],
+    [1088, 'Other'],
+  ],
+  'Melodrip': [
+    [1089, 'Colum'],
+    [1090, 'Other'],
   ],
   'Other': [
     [1086, 'Other'],
@@ -648,3 +661,76 @@ export const PROCESSES: readonly Row[] = [
   [5013, 'Decaf (sugarcane)'],
   [5014, 'Decaf (water)'],
 ]
+
+/** Things added to a dripper or used while pouring. A brew can have several. */
+export const ACCESSORIES: Readonly<Record<string, readonly Row[]>> = {
+  'Melodrip': [
+    [6000, 'Melodrip'],
+    [6001, 'Other'],
+  ],
+  'Timemore': [
+    [6002, 'SimpleDrip'],
+    [6003, 'Other'],
+  ],
+  'Hario': [
+    [6004, 'V60 Drip-Assist'],
+    [6005, 'Other'],
+  ],
+  'Gabi': [
+    [6006, 'Dripmaster B'],
+    [6007, 'Other'],
+  ],
+  'MHW-3Bomber': [
+    [6008, 'Rain'],
+    [6009, 'Other'],
+  ],
+  'LilyDrip': [
+    [6010, 'Lily (Classic)'],
+    [6011, 'Diamond'],
+    [6012, 'Donut'],
+    [6013, 'Starflower'],
+    [6014, '66'],
+    [6015, 'Sakura'],
+    [6016, 'Other'],
+  ],
+  'Sibarist': [
+    [6017, 'Booster Cone'],
+    [6018, 'Booster 22'],
+    [6019, 'Booster 45'],
+    [6020, 'Booster 63'],
+    [6021, 'Booster UFO'],
+    [6022, 'Other'],
+  ],
+  'Orea': [
+    [6023, 'V4 Classic Bottom'],
+    [6024, 'V4 Fast Bottom'],
+    [6025, 'V4 Open Bottom'],
+    [6026, 'V4 Apex Bottom'],
+    [6027, 'O1/O2 Regulator #2'],
+    [6028, 'O1/O2 Regulator #4'],
+    [6029, 'O1/O2 Regulator #8 Switch'],
+    [6030, 'V4 Negotiator'],
+    [6031, 'Neo Negotiator'],
+    [6032, 'Other'],
+  ],
+  'Nucleus': [
+    [6033, 'Paragon'],
+    [6034, 'Other'],
+  ],
+  'Coffee Alive': [
+    [6035, 'Chilling Ball'],
+    [6036, 'Other'],
+  ],
+  'AeroPress': [
+    [6037, 'Flow Control Filter Cap'],
+    [6038, 'Flow Control Filter Cap XL'],
+    [6039, 'Other'],
+  ],
+  'Fellow': [
+    [6040, 'Prismo'],
+    [6041, 'Other'],
+  ],
+  'Other': [
+    [6042, 'Other'],
+  ],
+}

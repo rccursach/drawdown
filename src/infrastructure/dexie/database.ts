@@ -34,5 +34,11 @@ export class DrawdownDatabase extends Dexie {
       await transaction.table('brews').toCollection().modify(addWater)
       await transaction.table('template').toCollection().modify(addWater)
     })
+    // Recipes gained their accessories.
+    this.version(3).upgrade(async (transaction) => {
+      const addAccessories = (row: { recipe: Recipe }) => void (row.recipe.accessoryIds ??= [])
+      await transaction.table('brews').toCollection().modify(addAccessories)
+      await transaction.table('template').toCollection().modify(addAccessories)
+    })
   }
 }

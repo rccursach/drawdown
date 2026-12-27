@@ -21,9 +21,10 @@ export interface SharedTasting {
 
 export interface SharedBrew {
   brewedAt: string
-  recipe: Omit<Recipe, 'methodId' | 'filterId' | 'grind'> & {
+  recipe: Omit<Recipe, 'methodId' | 'filterId' | 'accessoryIds' | 'grind'> & {
     method: SharedOption | null
     filter: SharedOption | null
+    accessories: SharedOption[]
     grind: Omit<Grind, 'grinderId'> & { grinder: SharedOption | null }
   }
   /** Null when the sender left it out. */
@@ -51,13 +52,14 @@ export const toSharedBrew = (
       ? { name: option.name, brand: share(option.brandId) }
       : { shareCode: option.shareCode }
   }
-  const { methodId, filterId, grind, ...recipe } = brew.recipe
+  const { methodId, filterId, accessoryIds, grind, ...recipe } = brew.recipe
   return {
     brewedAt: brew.brewedAt,
     recipe: {
       ...recipe,
       method: share(methodId),
       filter: share(filterId),
+      accessories: accessoryIds.map(share).filter((option) => option !== null),
       grind: { grinder: share(grind.grinderId), setting: grind.setting, unit: grind.unit },
     },
     bean: includeBean
@@ -101,7 +103,7 @@ export const fromSharedBrew = (shared: SharedBrew, options: readonly CatalogOpti
     newOptions.push(added)
     return added.id
   }
-  const { method, filter, grind, ...recipe } = shared.recipe
+  const { method, filter, accessories, grind, ...recipe } = shared.recipe
   const { bean, tasting } = shared
   return {
     bean: bean && {
@@ -117,6 +119,7 @@ export const fromSharedBrew = (shared: SharedBrew, options: readonly CatalogOpti
         ...recipe,
         methodId: resolve('method', method),
         filterId: resolve('filter', filter),
+        accessoryIds: [...new Set(accessories.map((option) => resolve('accessory', option)))].filter((id) => id !== null),
         grind: { grinderId: resolve('grinder', grind.grinder), setting: grind.setting, unit: grind.unit },
       },
       notes: tasting?.notes ?? '',

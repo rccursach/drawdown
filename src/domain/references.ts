@@ -14,6 +14,7 @@ export const recipeWithout = (recipe: Recipe, removed: Id): Recipe => ({
   ...recipe,
   methodId: without(recipe.methodId, removed),
   filterId: without(recipe.filterId, removed),
+  accessoryIds: recipe.accessoryIds.filter((id) => id !== removed),
   grind: { ...recipe.grind, grinderId: without(recipe.grind.grinderId, removed) },
 })
 

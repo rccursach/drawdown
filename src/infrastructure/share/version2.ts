@@ -7,7 +7,7 @@ import { encodeVersion1, fields, parseVersion1 } from './version1'
  * Share format, version 2: the four values of version 1, then the water.
  * FROZEN once released, like version 1. To change anything, add version3.ts.
  */
-export const encodeVersion2 = (brew: SharedBrew): unknown => {
+export const encodeVersion2 = (brew: SharedBrew): unknown[] => {
   const { water } = brew.recipe
   return [...encodeVersion1(brew), water && [water.name, water.ppm, water.notes]]
 }

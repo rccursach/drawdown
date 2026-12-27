@@ -1,6 +1,7 @@
 import { UnreadableError } from '@/application/errors'
 import type { Backup, BackupFormat } from '@/application/ports'
 import {
+  GEAR_KINDS,
   MAIN_TASTES,
   MOUTHFEEL_DESCRIPTORS,
   OLFACTORY_GROUPS,
@@ -19,10 +20,10 @@ import { COLOR_MODES, LANGUAGES, type Preferences } from '@/domain/preferences'
 import { damaged, filledText, flag, instant, integer, list, nullable, number, oneOf, reading, record, text, type Check } from './checks'
 
 const APP = 'drawdown'
-/** Version 2 added the water of a recipe. Version 1 files still open. */
-const VERSION = 2
+/** Version 2 added the water of a recipe, and version 3 its accessories. Older files still open. */
+const VERSION = 3
 
-const KINDS: readonly OptionKind[] = ['roaster', 'variety', 'process', 'brand', 'method', 'filter', 'grinder']
+const KINDS: readonly OptionKind[] = ['roaster', 'variety', 'process', 'brand', ...GEAR_KINDS]
 const FAVORITES: readonly Favorite[] = ['auto', 'starred', 'unstarred']
 const OLFACTORY: readonly OlfactoryDescriptor[] = OLFACTORY_GROUPS.flat()
 
@@ -54,6 +55,7 @@ const recipe: Check<Recipe> = (value) => {
   return {
     methodId: id(fields.methodId),
     filterId: id(fields.filterId),
+    accessoryIds: list(filledText)(fields.accessoryIds ?? []),
     temperature: { mode: oneOf(['hot', 'cold'])(temperature.mode), celsius: number(temperature.celsius) },
     grind: {
       grinderId: id(grind.grinderId),

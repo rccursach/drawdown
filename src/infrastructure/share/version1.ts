@@ -37,7 +37,7 @@ export const CODES = {
 
 const DAY = 86_400_000
 
-const encodeOption = (option: SharedOption | null): unknown => {
+export const encodeOption = (option: SharedOption | null): unknown => {
   if (option === null) return null
   if ('shareCode' in option) return option.shareCode
   return option.brand === null ? option.name : [option.name, encodeOption(option.brand)]
@@ -108,7 +108,7 @@ export const fields = (value: unknown, ...counts: number[]): unknown[] =>
 
 const code = <T>(values: readonly T[]): Check<T> => (value) => values[integer(value)] ?? damaged()
 
-const option = (kind: OptionKind): Check<SharedOption | null> => (value) => {
+export const option = (kind: OptionKind): Check<SharedOption | null> => (value) => {
   if (value === null) return null
   if (typeof value === 'number') {
     const known = builtInKinds.get(value)
@@ -188,6 +188,7 @@ export const parseVersion1: Check<SharedBrew> = (value) => {
     recipe: {
       method: option('method')(method),
       filter: option('filter')(filter),
+      accessories: [], // Added in version 3.
       grind: { grinder: option('grinder')(grinder), setting: text(setting), unit: code(CODES.unit)(unit) },
       temperature: { mode: code(CODES.temperature)(mode), celsius: number(celsius) },
       coffeeGrams: number(coffee),

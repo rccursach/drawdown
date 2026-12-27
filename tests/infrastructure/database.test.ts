@@ -5,9 +5,10 @@ import type { Recipe } from '@/domain/entities'
 import { createBaseRecipe } from '@/domain/recipe'
 import { DrawdownDatabase } from '@/infrastructure/dexie/database'
 
-it('keeps everything saved by version 1, and gives its recipes no water', async () => {
+it('keeps everything saved by version 1, and gives its recipes no water or accessories', async () => {
   const oldRecipe: Partial<Recipe> = createBaseRecipe()
   delete oldRecipe.water
+  delete oldRecipe.accessoryIds
   const brew = { id: 'brew', beanId: 'bean', notes: 'Sweet', recipe: oldRecipe }
   const old = new Dexie('upgrade')
   old.version(1).stores({ beans: 'id', brews: 'id, beanId', customOptions: 'id', favorites: 'optionId', template: 'key' })
@@ -20,4 +21,16 @@ it('keeps everything saved by version 1, and gives its recipes no water', async 
   expect(await db.beans.toArray()).toEqual([{ id: 'bean', name: 'Las Flores' }])
   expect(await db.brews.where('beanId').equals('bean').toArray()).toEqual([{ ...brew, recipe: createBaseRecipe() }])
   expect((await db.template.get('template'))?.recipe).toEqual(createBaseRecipe())
+})
+
+it('keeps the water saved by version 2, and adds no accessories', async () => {
+  const oldRecipe: Partial<Recipe> = { ...createBaseRecipe(), water: { name: 'Volvic', ppm: 130, notes: '' } }
+  delete oldRecipe.accessoryIds
+  const old = new Dexie('upgrade2')
+  old.version(2).stores({ beans: 'id', brews: 'id, beanId', customOptions: 'id', favorites: 'optionId', template: 'key' })
+  await old.table('brews').put({ id: 'brew', beanId: 'bean', recipe: oldRecipe })
+  old.close()
+
+  const brew = await new DrawdownDatabase('upgrade2').brews.get('brew')
+  expect(brew?.recipe).toEqual({ ...oldRecipe, accessoryIds: [] })
 })

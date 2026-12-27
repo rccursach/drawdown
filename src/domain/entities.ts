@@ -1,7 +1,9 @@
 export type Id = string
 
-export type OptionKind = 'roaster' | 'variety' | 'process' | 'brand' | 'method' | 'filter' | 'grinder'
-export type GearKind = Extract<OptionKind, 'method' | 'filter' | 'grinder'>
+/** Gear has a brand, can be starred, and comes with built-in options. */
+export const GEAR_KINDS = ['method', 'filter', 'grinder', 'accessory'] as const
+export type GearKind = (typeof GEAR_KINDS)[number]
+export type OptionKind = 'roaster' | 'variety' | 'process' | 'brand' | GearKind
 
 /** `auto` has never been used or starred. `unstarred` was removed by hand and stays that way. */
 export type Favorite = 'auto' | 'starred' | 'unstarred'
@@ -10,7 +12,7 @@ export interface CatalogOption {
   id: Id
   kind: OptionKind
   name: string
-  /** Methods, filters and grinders only. */
+  /** Gear only. */
   brandId: Id | null
   builtIn: boolean
   /** Built-in options only. Permanent: used in share links. */
@@ -70,6 +72,7 @@ export interface Water {
 export interface Recipe {
   methodId: Id | null
   filterId: Id | null
+  accessoryIds: Id[]
   temperature: Temperature
   grind: Grind
   coffeeGrams: number

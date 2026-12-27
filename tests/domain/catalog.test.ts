@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { BUILT_IN_OPTIONS, DEFAULT_GRINDER_ID } from '@/domain/catalog/builtInOptions'
 import { displayName } from '@/domain/catalog/displayName'
+import { GEAR_KINDS } from '@/domain/entities'
 import { afterUse, splitByFavorite, toggled } from '@/domain/favorites'
 
 const byId = new Map(BUILT_IN_OPTIONS.map((option) => [option.id, option]))
@@ -17,7 +18,7 @@ describe('built-in catalog', () => {
   })
 
   it('has an "Other" model for every brand of gear, and an "Other" brand', () => {
-    for (const kind of ['method', 'filter', 'grinder'] as const) {
+    for (const kind of GEAR_KINDS) {
       const gear = BUILT_IN_OPTIONS.filter((option) => option.kind === kind)
       const withOther = new Set(gear.filter((option) => option.name === 'Other').map((option) => option.brandId))
       expect(withOther).toEqual(new Set(gear.map((option) => option.brandId)))
@@ -33,6 +34,8 @@ describe('built-in catalog', () => {
       'Hello World UFO V3',
       'CAFEC TH-1 / T-92 Light Roast 02',
       'CAFEC Tsubame Mill (TM-18)',
+      'Orea V4 Fast Bottom',
+      'Melodrip',
     ]))
     expect(displayName('gone', byId)).toBeNull()
   })

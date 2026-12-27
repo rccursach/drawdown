@@ -7,6 +7,7 @@ import type { Grind, Id, Temperature } from '@/domain/entities'
 import { TEMPERATURE } from '@/domain/limits'
 import { formatRatio } from '@/domain/recipe'
 import { createEmptyWater, waterOrNull } from '@/domain/water'
+import AccessoriesField from '../components/AccessoriesField.vue'
 import AdvancedSection from '../components/AdvancedSection.vue'
 import CvaField from '../components/CvaField.vue'
 import DurationField from '../components/DurationField.vue'
@@ -103,6 +104,7 @@ const save = () =>
         <OptionPicker v-model="data.brew.recipe.methodId" kind="method" :label="t('brews.method')" />
         <OptionPicker v-model="data.brew.recipe.filterId" kind="filter" :label="t('brews.filter')" />
       </div>
+      <AccessoriesField v-model="data.brew.recipe.accessoryIds" />
       <OptionPicker v-model="grinderId" kind="grinder" :label="t('recipe.grinder')" />
       <div class="grind">
         <label class="field">

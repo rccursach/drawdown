@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import type { CatalogOption, Id, OptionKind } from '@/domain/entities'
+import { GEAR_KINDS, type CatalogOption, type Id, type OptionKind } from '@/domain/entities'
 import { splitByFavorite } from '@/domain/favorites'
 import { usePreferencesStore } from '../stores/preferences'
 import { useCatalogStore } from '../stores/catalog'
@@ -11,7 +11,14 @@ import BaseDialog from './BaseDialog.vue'
 import ConfirmDialog from './ConfirmDialog.vue'
 import OptionRow from './OptionRow.vue'
 
-const props = defineProps<{ kind: OptionKind; label: string }>()
+const props = defineProps<{
+  kind: OptionKind
+  label: string
+  /** Shown while nothing is chosen. */
+  placeholder?: string
+  /** Options to leave out, such as those already chosen. */
+  exclude?: readonly Id[]
+}>()
 const model = defineModel<Id | null>({ required: true })
 
 const NEW_BRAND = 'new'
@@ -36,12 +43,16 @@ watch(open, () => {
   adding.value = false
 })
 
-const isGear = computed(() => ['method', 'filter', 'grinder'].includes(props.kind))
+const isGear = computed(() => GEAR_KINDS.some((kind) => kind === props.kind))
 const fullName = (option: CatalogOption) => catalog.nameOf(option.id) ?? option.name
 const byName = (options: CatalogOption[]) =>
   sortItems(options, (option) => option.name, 'ascending', preferences.preferences.language)
 
-const found = computed(() => catalog.ofKind(props.kind).filter((option) => matches(fullName(option), query.value)))
+const found = computed(() =>
+  catalog
+    .ofKind(props.kind)
+    .filter((option) => !props.exclude?.includes(option.id) && matches(fullName(option), query.value)),
+)
 const starred = computed(() => (isGear.value ? splitByFavorite(found.value).starred : []))
 
 /** Gear is grouped by brand in catalog order. Everything else is one list, sorted by name. */
@@ -56,7 +67,9 @@ const groups = computed(() => {
   }))
 })
 const canAdd = computed(
-  () => query.value.trim() !== '' && !found.value.some((option) => isSameName(fullName(option), query.value)),
+  () =>
+    query.value.trim() !== '' &&
+    !catalog.ofKind(props.kind).some((option) => isSameName(fullName(option), query.value)),
 )
 
 const choose = (id: Id | null) => {
@@ -118,7 +131,7 @@ const move = (step: 1 | -1) => {
       :aria-labelledby="`${labelId} ${valueId}`"
       @click="open = true"
     >
-      <span :id="valueId">{{ catalog.nameOf(model) ?? t('catalog.choose') }}</span>
+      <span :id="valueId">{{ catalog.nameOf(model) ?? placeholder ?? t('catalog.choose') }}</span>
       <span aria-hidden="true">▾</span>
     </button>
 

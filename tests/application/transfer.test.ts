@@ -33,6 +33,7 @@ const fill = async (app: UseCases) => {
   const roaster = await app.addOption('roaster', 'SEY')
   const brand = await app.addOption('brand', 'Homemade')
   const method = await app.addOption('method', 'Funnel', brand.id)
+  const accessory = await app.addOption('accessory', 'Spreader', brand.id)
   const bean = await app.addBean({
     name: 'Las Flores',
     roasterId: roaster.id,
@@ -42,6 +43,7 @@ const fill = async (app: UseCases) => {
   })
   const draft = await app.draftFromTemplate(bean.id)
   draft.recipe.methodId = method.id
+  draft.recipe.accessoryIds = ['builtin-6000', accessory.id]
   draft.recipe.water = { name: 'Volvic', ppm: 130, notes: 'Bottled' }
   draft.recipe.pours[1]!.technique = { mode: 'advanced', gramsPerSecond: 6.5, note: 'Slow' }
   const cva = createEmptyCva()
@@ -115,19 +117,21 @@ describe('backup', () => {
     ['', 'damaged'],
     ['{"beans": []}', 'damaged'],
     ['null', 'damaged'],
-    ['{"app":"drawdown","formatVersion":3}', 'newer'],
+    ['{"app":"drawdown","formatVersion":4}', 'newer'],
   ])('refuses %j', async (text, reason) => {
     await expect(app.readBackup(text)).rejects.toMatchObject({ reason })
   })
 
-  it('still opens a file from version 1, which had no water', async () => {
+  it('still opens a file from version 1, which had no water or accessories', async () => {
     const { brew } = await fill(app)
     const file = JSON.parse(await app.exportBackup())
     file.formatVersion = 1
-    delete file.brews[0].recipe.water
-    delete file.template.water
+    for (const recipe of [file.brews[0].recipe, file.template]) {
+      delete recipe.water
+      delete recipe.accessoryIds
+    }
     const { brews, template } = await app.readBackup(JSON.stringify(file))
-    const recipe = { ...brew.recipe, water: null }
+    const recipe = { ...brew.recipe, water: null, accessoryIds: [] }
     expect(brews).toEqual([{ ...brew, recipe }])
     expect(template).toEqual(recipe)
   })
@@ -158,14 +162,17 @@ describe('sharing', () => {
     const other = createDevice()
 
     const opened = await other.app.openShare(link)
-    expect(opened.newOptions.map(({ name }) => name).sort()).toEqual(['Funnel', 'Homemade', 'SEY'])
+    expect(opened.newOptions.map(({ name }) => name).sort()).toEqual(['Funnel', 'Homemade', 'SEY', 'Spreader'])
     expect((await other.repositories.archive.read()).customOptions).toEqual([])
 
     const imported = await other.app.importShare(opened.shared, { newBeanName: ' Las Flores ' })
     const stored = await other.repositories.archive.read()
     expect(stored.beans).toMatchObject([{ name: bean.name, varietyId: bean.varietyId, roastDate: bean.roastDate }])
     expect(imported).toMatchObject({ notes: brew.notes, score: brew.score, tds: brew.tds, cva: brew.cva, brewedAt: brew.brewedAt })
-    expect(imported.recipe).toEqual({ ...brew.recipe, methodId: imported.recipe.methodId })
+    const { methodId, accessoryIds } = imported.recipe
+    expect(imported.recipe).toEqual({ ...brew.recipe, methodId, accessoryIds })
+    expect(accessoryIds[0]).toBe('builtin-6000')
+    expect(stored.customOptions.find(({ id }) => id === accessoryIds[1])?.name).toBe('Spreader')
     const method = stored.customOptions.find(({ id }) => id === imported.recipe.methodId)
     expect(stored.customOptions.find(({ id }) => id === method?.brandId)?.name).toBe('Homemade')
     expect(stored.favorites.size).toBe(0)

@@ -32,6 +32,7 @@ export const basePours = (coffeeGrams: number, waterGrams: number, totalSeconds:
 export const createBaseRecipe = (): Recipe => ({
   methodId: null,
   filterId: null,
+  accessoryIds: [],
   temperature: { mode: 'hot', celsius: TEMPERATURE.hot.initial },
   grind: { grinderId: DEFAULT_GRINDER_ID, setting: '25', unit: 'clicks' },
   coffeeGrams: 20,

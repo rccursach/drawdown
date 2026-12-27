@@ -6,6 +6,7 @@ export const FULL: SharedBrew = {
   recipe: {
     method: { shareCode: 1000 },
     filter: { name: 'Paper “ñ” 02', brand: { shareCode: 1 } },
+    accessories: [],
     grind: { grinder: { name: 'Mill', brand: { name: 'Homemade', brand: null } }, setting: '4.5', unit: 'turns' },
     temperature: { mode: 'cold', celsius: 25 },
     coffeeGrams: 15.5,
@@ -50,6 +51,7 @@ export const SMALL: SharedBrew = {
   recipe: {
     method: null,
     filter: null,
+    accessories: [],
     grind: { grinder: { shareCode: 3000 }, setting: '25', unit: 'clicks' },
     temperature: { mode: 'hot', celsius: 90 },
     coffeeGrams: 20,
@@ -65,3 +67,12 @@ export const SMALL: SharedBrew = {
 export const WATER = { name: 'Agua “dulce”', ppm: 82.5, notes: 'Half Vittel, half distilled' }
 /** FULL with what version 2 added. */
 export const FULL_WITH_WATER: SharedBrew = { ...FULL, recipe: { ...FULL.recipe, water: WATER } }
+
+/** With what version 3 added. */
+export const FULL_WITH_ACCESSORIES: SharedBrew = {
+  ...FULL_WITH_WATER,
+  recipe: {
+    ...FULL_WITH_WATER.recipe,
+    accessories: [{ shareCode: 6000 }, { name: 'Rain cap', brand: { shareCode: 3 } }, { name: 'Spoon', brand: null }],
+  },
+}

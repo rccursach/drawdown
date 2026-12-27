@@ -155,19 +155,29 @@ describe('catalog', () => {
     expect(await favoriteOf(DEFAULT_GRINDER_ID)).toBe('unstarred')
   })
 
+  it('stars every accessory that was used', async () => {
+    const { id } = await app.addBean(bean())
+    const draft = await app.draftFromTemplate(id)
+    await app.addBrew({ ...draft, recipe: { ...draft.recipe, accessoryIds: ['builtin-6000', 'builtin-6002'] } })
+    expect(await favoriteOf('builtin-6000')).toBe('starred')
+    expect(await favoriteOf('builtin-6002')).toBe('starred')
+  })
+
   it('leaves empty references when an added option is deleted', async () => {
     const roaster = await app.addOption('roaster', 'SEY')
     const brand = await app.addOption('brand', 'Homemade')
     const method = await app.addOption('method', 'Funnel', brand.id)
+    const accessory = await app.addOption('accessory', 'Spreader')
     const { id } = await app.addBean(bean({ roasterId: roaster.id }))
     const draft = await app.draftFromTemplate(id)
-    const brew = await app.addBrew({ ...draft, recipe: { ...draft.recipe, methodId: method.id } })
+    const brew = await app.addBrew({ ...draft, recipe: { ...draft.recipe, methodId: method.id, accessoryIds: [accessory.id] } })
     await app.useAsTemplate(brew.id)
 
     await app.deleteOption(brand.id)
     expect((await app.listOptions()).find((option) => option.id === method.id)?.brandId).toBeNull()
     await app.deleteOption(roaster.id)
     await app.deleteOption(method.id)
+    await app.deleteOption(accessory.id)
 
     expect((await app.getBean(id)).roasterId).toBeNull()
     expect((await app.getBrew(brew.id)).recipe).toEqual(createBaseRecipe())

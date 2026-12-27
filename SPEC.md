@@ -61,18 +61,18 @@ Deleting a bean also deletes its brews. The confirmation states how many.
 
 ## 4. Catalogs
 
-Roasters, varieties, processes, brands, methods, filters and grinders are lists of options. Each option is stored once and referenced by id, so there is one SEY and one Pink Bourbon.
+Roasters, varieties, processes, brands, methods, filters, grinders and accessories are lists of options. Each option is stored once and referenced by id, so there is one SEY and one Pink Bourbon.
 
 - The picker is a searchable dropdown. Typing a name that isn't listed offers "Add".
 - There is no duplicate checking.
 - Options you added can be deleted, which leaves references to them empty. The app shows `–`. Built-in options cannot be deleted. **[proposed]**
-- Methods, filters and grinders belong to a brand and are shown with it: "Hario V60 Acrylic 02", "Hello World UFO V3", "Comandante C40 MK4". The picker groups them by brand.
+- Methods, filters, grinders and accessories belong to a brand and are shown with it: "Hario V60 Acrylic 02", "Hello World UFO V3", "Comandante C40 MK4". The picker groups them by brand.
 - Every brand has an "Other" model, and there is an "Other" brand. Adding the real name is still possible in both cases.
-- Methods, filters and grinders come with built-in options (section 11). Varieties and processes also get a short starter list. Roasters start empty.
+- Methods, filters, grinders and accessories come with built-in options (section 11). Varieties and processes also get a short starter list. Roasters start empty.
 
-### Favorites, for methods, filters and grinders
+### Favorites, for methods, filters, grinders and accessories
 
-- Saving a brew stars the method, filter and grinder it used. Starring grinders is **[proposed]**.
+- Saving a brew stars the method, filter, grinder and accessories it used. Starring grinders is **[proposed]**.
 - Starred options appear first, above a horizontal line, with a star beside them.
 - Tapping the star returns an option to the regular list. It stays there, even if used again, until you star it yourself. **[proposed]**
 
@@ -83,6 +83,7 @@ Roasters, varieties, processes, brands, methods, filters and grinders are lists 
 | Date | date and time **[proposed]** | now |
 | Method | picker | from template, else empty |
 | Filter | picker | from template, else empty |
+| Accessories | picker, any number, optional | from template, else none |
 | Temperature | hot: slider 80–100 °C; cold: slider 0–50 °C | hot, 90 °C; cold starts at 25 °C |
 | Grinder | picker | Comandante C40 MK4 |
 | Grind setting | short text, plus a unit: clicks, dial number or turns | 25 clicks |
@@ -217,7 +218,7 @@ Version rules:
 - Once released, a version's field order never changes. Any change to the fields is a new version.
 - Share codes are never changed or reused, even if an option is removed from the list.
 - New links always use the latest version.
-- Version 1 is the first release. Version 2 adds the water.
+- Version 1 is the first release. Version 2 adds the water. Version 3 adds the accessories.
 
 Security:
 
@@ -279,8 +280,8 @@ interface Bean {
 
 interface CatalogOption {
   id: Id
-  kind: 'roaster' | 'variety' | 'process' | 'brand' | 'method' | 'filter' | 'grinder'
-  brandId: Id | null   // methods, filters and grinders only
+  kind: 'roaster' | 'variety' | 'process' | 'brand' | 'method' | 'filter' | 'grinder' | 'accessory'
+  brandId: Id | null   // gear only
   name: string
   builtIn: boolean
   shareCode: number | null   // built-in options only
@@ -289,6 +290,7 @@ interface CatalogOption {
 
 interface Recipe {
   methodId: Id | null; filterId: Id | null
+  accessoryIds: Id[]
   temperature: { mode: 'hot' | 'cold'; celsius: number }
   grind: { grinderId: Id | null; setting: string; unit: 'clicks' | 'dial' | 'turns' }
   coffeeGrams: number; waterGrams: number
@@ -355,6 +357,8 @@ You can add anything missing from inside the app. Names marked † come from you
 - **April:** Brewer†
 - **Chemex:** Classic
 - **Kono:** Meimon†
+- **LilyDrip:** LilyDripper
+- **Melodrip:** Colum
 
 ### Hario drippers
 
@@ -419,6 +423,21 @@ Sizes marked † were not found in my search. "With Switch" means either a one-p
 - **Chemex:** Bonded†
 
 The CAFEC pairs follow Perfect Daily Grind. A CAFEC retailer separately confirms that T-90 and TH-3 are the same paper. Searching for either code finds the option.
+
+### Accessories
+
+A brew can have several. Orea's V4 bottoms are accessories rather than separate drippers.
+
+- **Water spreaders:** Melodrip, Timemore SimpleDrip, Hario V60 Drip-Assist, Gabi Dripmaster B, MHW-3Bomber Rain
+- **LilyDrip:** Lily (Classic), Diamond, Donut, Starflower, 66, Sakura
+- **Sibarist:** Booster Cone, Booster 22, Booster 45, Booster 63†, Booster UFO†
+- **Orea:** V4 Classic, Fast, Open and Apex Bottom; O1/O2 Regulator #2, #4 and #8 Switch; V4 Negotiator, Neo Negotiator
+- **Nucleus:** Paragon
+- **Coffee Alive:** Chilling Ball
+- **AeroPress:** Flow Control Filter Cap, Flow Control Filter Cap XL
+- **Fellow:** Prismo
+
+Most of these come from shop listings, since several makers' pages would not load.
 
 ### Grinders
 

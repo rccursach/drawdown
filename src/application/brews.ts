@@ -17,9 +17,9 @@ export const createBrewUseCases = (
     return brew
   }
 
-  const starUsedGear = async ({ methodId, filterId, grind }: Recipe) => {
+  const starUsedGear = async ({ methodId, filterId, accessoryIds, grind }: Recipe) => {
     const favorites = await catalog.listFavorites()
-    const used = [methodId, filterId, grind.grinderId].filter((id) => id !== null)
+    const used = [methodId, filterId, grind.grinderId, ...accessoryIds].filter((id) => id !== null)
     await catalog.saveFavorites(new Map(used.map((id) => [id, afterUse(favorites.get(id) ?? 'auto')])))
   }
 

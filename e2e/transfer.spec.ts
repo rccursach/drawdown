@@ -20,7 +20,7 @@ test('a shared brew opens in a clean browser and imports', async ({ page, browse
   await saveBrew(page)
   await button(page, 'Share').click()
   const field = page.getByLabel('Link', { exact: true })
-  await expect(field).toHaveValue(/#\/share\/[CD][\w-]+$/)
+  await expect(field).toHaveValue(/#\/share\/[EF][\w-]+$/)
   await page.screenshot({ path: `test-results/shots/${project.name}-share.png` })
   const url = await field.inputValue()
   await page.getByLabel('Include bean info').uncheck()
@@ -76,7 +76,7 @@ test('the link can be copied', async ({ page, context }) => {
 test('damaged and newer links explain themselves', async ({ page }) => {
   await page.goto('/#/share/Bnonsense')
   await expect(page.getByText(/is damaged, incomplete/)).toBeVisible()
-  await page.goto('/#/share/EAAAA')
+  await page.goto('/#/share/GAAAA')
   await expect(page.getByText(/newer version of Drawdown/)).toBeVisible()
 })
 

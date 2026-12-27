@@ -5,10 +5,11 @@ import type { SharedBrew } from '@/domain/sharing'
 import { reading, type Check } from '../checks'
 import { deflate, fromBase64Url, inflate, toBase64Url } from './bytes'
 import { parseVersion1 } from './version1'
-import { encodeVersion2, parseVersion2 } from './version2'
+import { parseVersion2 } from './version2'
+import { encodeVersion3, parseVersion3 } from './version3'
 
 /** Every version ever released, first to last. Never remove one: old links must keep opening. */
-const PARSERS: readonly Check<SharedBrew>[] = [parseVersion1, parseVersion2]
+const PARSERS: readonly Check<SharedBrew>[] = [parseVersion1, parseVersion2, parseVersion3]
 
 /** The first character: A and B are version 1 plain and compressed, C and D version 2, and so on. */
 const PREFIXES = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
@@ -16,7 +17,7 @@ const prefix = (compressed: boolean) => PREFIXES[(PARSERS.length - 1) * 2 + Numb
 
 export const shareCodec: ShareCodec = {
   async encode(brew) {
-    const plain = encode(encodeVersion2(brew))
+    const plain = encode(encodeVersion3(brew))
     const compressed = await deflate(plain)
     return compressed.length < plain.length
       ? prefix(true) + toBase64Url(compressed)

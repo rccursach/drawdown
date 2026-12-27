@@ -1,5 +1,5 @@
 import type { CatalogOption, GearKind, Id, OptionKind } from '../entities'
-import { BRANDS, FILTERS, GRINDERS, METHODS, PROCESSES, VARIETIES, type Row } from './data'
+import { ACCESSORIES, BRANDS, FILTERS, GRINDERS, METHODS, PROCESSES, VARIETIES, type Row } from './data'
 
 export const builtInId = (shareCode: number): Id => `builtin-${shareCode}`
 
@@ -27,6 +27,7 @@ export const BUILT_IN_OPTIONS: readonly CatalogOption[] = [
   ...toGear('method', METHODS),
   ...toGear('filter', FILTERS),
   ...toGear('grinder', GRINDERS),
+  ...toGear('accessory', ACCESSORIES),
   ...VARIETIES.map((row) => toOption('variety', row)),
   ...PROCESSES.map((row) => toOption('process', row)),
 ]

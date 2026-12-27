@@ -132,6 +132,43 @@ test('gear can be added with a new brand, and deleted', async ({ page }) => {
   await expect(button(page, /^Method/)).toContainText('Choose…')
 })
 
+test('a brew can have several accessories', async ({ page }, { project }) => {
+  await addBean(page, 'Las Flores')
+  await link(page, 'New brew').click()
+  await pick(page, /^Accessories/, 'melodrip', 'Melodrip')
+  await pick(page, /^Accessories/, 'orea fast', 'Orea V4 Fast Bottom')
+  await button(page, /^Accessories/).click()
+  await page.getByRole('searchbox').fill('melodrip')
+  await expect(button(page, 'Melodrip')).toHaveCount(0) // Already chosen.
+  await expect(button(page, 'Add “melodrip”')).toHaveCount(0)
+  await page.getByRole('searchbox').fill('Spoon')
+  await button(page, 'Add “Spoon”').click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Save' }).click()
+  const chosen = page.getByRole('list', { name: 'Accessories' }).getByRole('listitem')
+  await expect(chosen).toHaveCount(3)
+  await expectNoSidewaysScroll(page)
+  await page.locator('section', { hasText: 'Gear' }).first().screenshot({ path: `test-results/shots/${project.name}-accessories.png` })
+  await button(page, 'Remove Melodrip').click()
+  await expect(button(page, /^Accessories/)).toBeFocused()
+  await saveBrew(page)
+  await page.reload()
+  await expect(page.getByText('Orea V4 Fast Bottom, Spoon')).toBeVisible()
+
+  await link(page, 'Brew again').click()
+  await expect(chosen).toHaveCount(2)
+  await button(page, /^Accessories/).click()
+  await expect(page.getByRole('heading', { name: 'Favorites' })).toBeHidden() // Both are in use already.
+  await page.getByRole('searchbox').fill('melo')
+  await button(page, 'Melodrip').click()
+  await button(page, 'Remove Spoon').click()
+  await button(page, /^Accessories/).click()
+  await button(page, 'Delete Spoon').click()
+  await button(page, 'Delete').click()
+  await button(page, 'Close').click()
+  await saveBrew(page)
+  await expect(page.getByText('Orea V4 Fast Bottom, Melodrip')).toBeVisible()
+})
+
 test('beans sort by any column with empty values last', async ({ page }, { project }) => {
   await addBean(page, 'Alpha', 'SEY')
   await addBean(page, 'Bravo')
