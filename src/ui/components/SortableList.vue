@@ -166,7 +166,7 @@ li {
 li a::after {
   position: absolute;
   inset: 0;
-  border-radius: 0.6rem;
+  border-radius: var(--radius);
   content: '';
 }
 li a:focus-visible {

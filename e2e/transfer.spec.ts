@@ -38,7 +38,7 @@ test('a shared brew opens in a clean browser and imports', async ({ page, browse
   await expect(reader.locator('main img, main b')).toHaveCount(0)
   await expectNoSidewaysScroll(reader)
   await reader.screenshot({ path: `test-results/shots/${project.name}-shared.png`, fullPage: true })
-  await link(reader, 'Drawdown, all beans').click()
+  await link(reader, 'Brewers Party : Drawdown, all beans').click()
   await expect(reader.getByText('No beans yet.')).toBeVisible()
 
   await reader.goBack()
@@ -107,7 +107,7 @@ test('export, replace and merge a backup', async ({ page }, { project }) => {
   await expect(page.getByText('Backup imported.')).toBeVisible()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   await page.screenshot({ path: `test-results/shots/${project.name}-settings.png`, fullPage: true })
-  await link(page, 'Drawdown, all beans').click()
+  await link(page, 'Brewers Party : Drawdown, all beans').click()
   await expect(link(page, /Added later/)).toBeVisible()
   await expect(link(page, /Las Flores/)).toHaveCount(1)
 
@@ -123,7 +123,7 @@ test('export, replace and merge a backup', async ({ page }, { project }) => {
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
-  await link(page, 'Drawdown, all beans').click()
+  await link(page, 'Brewers Party : Drawdown, all beans').click()
   await expect(link(page, /Las Flores/)).toBeVisible()
   await expect(link(page, /Added later/)).toHaveCount(0)
 })

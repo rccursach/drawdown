@@ -32,7 +32,7 @@ const show = (value: number | null, unit: string) =>
         <NumberField v-model="model.percent" :label="t('tds.tds')" unit="%" />
         <div class="field">
           <span id="yield-label" class="label">{{ t('tds.yield') }}</span>
-          <output class="yield" aria-labelledby="yield-label">{{ show(extractionYield(props, model), '%') }}</output>
+          <output class="yield readout" aria-labelledby="yield-label">{{ show(extractionYield(props, model), '%') }}</output>
         </div>
       </div>
       <div>
@@ -50,8 +50,6 @@ const show = (value: number | null, unit: string) =>
   display: flex;
   align-items: center;
   min-height: 2.75rem;
-  color: var(--accent);
-  font-size: 1.25rem;
-  font-weight: 700;
+  font-size: 1.5rem;
 }
 </style>

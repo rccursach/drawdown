@@ -40,6 +40,10 @@ button {
   font-size: 1.75rem;
   line-height: 1.3;
 }
+/* The chosen face lights up. */
+.faces:has([aria-pressed='true']) button[aria-pressed='false'] {
+  filter: grayscale(1);
+}
 button[aria-pressed='true'] {
   border-color: var(--accent);
   background: var(--selected);

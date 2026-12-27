@@ -94,7 +94,7 @@ test('temperature modes, grinder change, brew again and template', async ({ page
 
   await link(page, 'Settings').click()
   await button(page, 'Reset template').click()
-  await link(page, 'Drawdown, all beans').click()
+  await link(page, 'Brewers Party : Drawdown, all beans').click()
   await link(page, /Las Flores/).click()
   await link(page, 'New brew').click()
   await expect(page.getByLabel('Grind setting')).toHaveValue('25')
@@ -173,7 +173,7 @@ test('beans sort by any column with empty values last', async ({ page }, { proje
   await addBean(page, 'Alpha', 'SEY')
   await addBean(page, 'Bravo')
   await addBean(page, 'Charlie', 'April')
-  await link(page, 'Drawdown, all beans').click()
+  await link(page, 'Brewers Party : Drawdown, all beans').click()
   await expect(link(page, 'Bravo')).toBeVisible()
   const names = () => page.getByRole('link', { name: /Alpha|Bravo|Charlie/ }).allTextContents()
   expect(await names()).toEqual(['Alpha', 'Bravo', 'Charlie'])
@@ -425,7 +425,7 @@ test('the back button of the phone never goes in circles', async ({ page }) => {
   await link(page, 'Edit').click()
   await saveBrew(page)
   for (let round = 0; round < 2; round++) {
-    await link(page, 'Drawdown, all beans').click()
+    await link(page, 'Brewers Party : Drawdown, all beans').click()
     await isAt('Beans')
     await link(page, /Las Flores/).click()
     await page.locator('main').getByRole('link', { name: /20\d\d/ }).click()
@@ -460,7 +460,7 @@ test('a double tap on a back link goes up only once', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Las Flores' })).toBeVisible()
   await page.waitForTimeout(300)
   await expect(page.getByRole('heading', { name: 'Las Flores' })).toBeVisible()
-  await link(page, 'Drawdown, all beans').click()
+  await link(page, 'Brewers Party : Drawdown, all beans').click()
   await expect(page.getByRole('heading', { name: 'Beans' })).toBeVisible()
 })
 
@@ -470,13 +470,13 @@ test('list links never cover the rest of the page', async ({ page }) => {
   await addBean(page, 'Las Flores')
   await link(page, 'New brew').click()
   await saveBrew(page)
-  await link(page, 'Drawdown, all beans').click()
-  const home = link(page, 'Drawdown, all beans')
+  await link(page, 'Brewers Party : Drawdown, all beans').click()
+  const home = link(page, 'Brewers Party : Drawdown, all beans')
   await expect(page.getByRole('heading', { name: 'Beans' })).toBeVisible()
   const isOnTop = () =>
     home.evaluate((element) => {
       const { x, y, width, height } = element.getBoundingClientRect()
-      return document.elementFromPoint(x + width / 2, y + height / 2) === element
+      return element.contains(document.elementFromPoint(x + width / 2, y + height / 2))
     })
   await expect(link(page, /Las Flores/)).toBeVisible()
   expect(await isOnTop()).toBe(true)
@@ -487,7 +487,7 @@ test('list links never cover the rest of the page', async ({ page }) => {
 
 test('a click anywhere on a list row opens it, once', async ({ page }) => {
   await addBean(page, 'Las Flores', 'SEY')
-  await link(page, 'Drawdown, all beans').click()
+  await link(page, 'Brewers Party : Drawdown, all beans').click()
   await expect(page.getByRole('heading', { name: 'Beans' })).toBeVisible()
   const entries = await page.evaluate(() => history.state.position)
   const { x, y } = (await page.getByText('SEY', { exact: true }).boundingBox())!

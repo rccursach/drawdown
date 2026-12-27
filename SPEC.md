@@ -1,4 +1,4 @@
-# Drawdown: product spec
+# Brewers Party : Drawdown, product spec
 
 Status: agreed, 2026-12-27
 
@@ -227,7 +227,7 @@ Security:
 
 ## 9. Settings
 
-- Color mode: dark (default) or light. The system preference is not followed.
+- Color mode: dark (default), pure black with white, or light, pure white with black. Orange is the only accent, for readouts and lit dots. Headings use the dot-matrix font Doto, which ships with the app. The system preference is not followed.
 - Language: English or Spanish. The first visit uses the browser language, falling back to English. **[proposed]**
 - Always show advanced sections expanded
 - Reset template

@@ -15,7 +15,7 @@ const es: Messages = {
     newer: 'Esto se creó con una versión más nueva de Drawdown. Actualiza la app y vuelve a intentarlo.',
     loadFailed: 'No se pudieron cargar tus datos. Prueba a recargar la página.',
   },
-  nav: { home: 'Drawdown, todos los cafés', settings: 'Ajustes' },
+  nav: { home: 'Brewers Party : Drawdown, todos los cafés', settings: 'Ajustes' },
   list: { sortBy: 'Ordenar por', ascending: 'Ascendente', descending: 'Descendente' },
   beans: {
     title: 'Cafés',

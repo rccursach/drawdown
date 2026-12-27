@@ -22,7 +22,7 @@ const name = useId()
 .segments {
   display: flex;
   border: 1px solid var(--line-strong);
-  border-radius: 0.6rem;
+  border-radius: var(--radius);
   overflow: hidden;
 }
 label {

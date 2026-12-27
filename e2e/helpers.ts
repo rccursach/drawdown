@@ -14,7 +14,7 @@ export const button = (page: Page, name: string | RegExp) => page.getByRole('but
 export const link = (page: Page, name: string | RegExp) => page.getByRole('link', { name, exact: typeof name === 'string' })
 
 export const addBean = async (page: Page, name: string, roaster?: string) => {
-  await link(page, 'Drawdown, all beans').click()
+  await link(page, 'Brewers Party : Drawdown, all beans').click()
   await link(page, 'Add bean').click()
   await page.getByLabel('Name').fill(name)
   if (roaster) {

@@ -21,7 +21,7 @@ import SegmentedField from '../components/SegmentedField.vue'
 import TdsField from '../components/TdsField.vue'
 import UpLink from '../components/UpLink.vue'
 import WaterField from '../components/WaterField.vue'
-import { fromLocalInput, toLocalInput } from '../format'
+import { fromLocalInput, sliderFill, toLocalInput } from '../format'
 import { useCatalogStore } from '../stores/catalog'
 import { useLoad } from '../useLoad'
 import { useGoUp } from '../goUp'
@@ -127,7 +127,7 @@ const save = () =>
         <NumberField v-model="data.brew.recipe.waterGrams" :label="t('recipe.water')" unit="g" />
         <div class="field">
           <span id="ratio-label" class="label">{{ t('brews.ratio') }}</span>
-          <output class="ratio" aria-labelledby="ratio-label">{{
+          <output class="ratio readout" aria-labelledby="ratio-label">{{
             formatRatio(data.brew.recipe.coffeeGrams, data.brew.recipe.waterGrams) ?? t('common.none')
           }}</output>
         </div>
@@ -145,9 +145,10 @@ const save = () =>
               type="range"
               :min="TEMPERATURE[temperatureMode].min"
               :max="TEMPERATURE[temperatureMode].max"
+              :style="sliderFill(data.brew.recipe.temperature.celsius, TEMPERATURE[temperatureMode])"
               :aria-valuetext="`${data.brew.recipe.temperature.celsius} °C`"
             />
-            <output>{{ data.brew.recipe.temperature.celsius }} °C</output>
+            <output class="readout">{{ data.brew.recipe.temperature.celsius }} °C</output>
           </label>
         </div>
       </div>
@@ -214,9 +215,7 @@ const save = () =>
   align-items: center;
   min-width: 4rem;
   min-height: 2.75rem;
-  color: var(--accent);
-  font-size: 1.25rem;
-  font-weight: 700;
+  font-size: 1.5rem;
 }
 .grind {
   display: grid;
@@ -230,8 +229,8 @@ const save = () =>
   gap: 0.75rem;
 }
 .slider output {
-  min-width: 3.5rem;
-  font-weight: 600;
+  min-width: 4.5rem;
+  font-size: 1.4rem;
   text-align: right;
 }
 .save-bar {

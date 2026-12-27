@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, RouterView } from 'vue-router'
+import DripperIcon from './components/DripperIcon.vue'
 import UpLink from './components/UpLink.vue'
 import UpdatePrompt from './components/UpdatePrompt.vue'
 import { useCatalogStore } from './stores/catalog'
@@ -21,7 +22,10 @@ catalog.load().then(
 
 <template>
   <header class="bar">
-    <UpLink to="/" class="brand" :aria-label="t('nav.home')">Drawdown</UpLink>
+    <UpLink to="/" class="brand" :aria-label="t('nav.home')">
+      <DripperIcon class="logo" />
+      <span class="name"><span>Brewers Party :</span> <span>Drawdown</span></span>
+    </UpLink>
     <RouterLink to="/settings">{{ t('nav.settings') }}</RouterLink>
   </header>
   <UpdatePrompt />
@@ -39,6 +43,7 @@ catalog.load().then(
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 1rem;
   max-width: 60rem;
   margin: 0 auto;
   padding: 0.75rem 1rem;
@@ -51,9 +56,20 @@ catalog.load().then(
   text-decoration: none;
 }
 .bar .brand {
-  color: var(--accent);
-  font-size: 1.15rem;
-  font-weight: 700;
+  gap: 0.75rem;
+  color: var(--text);
+}
+.logo {
+  flex-shrink: 0;
+  width: 2.25rem;
+}
+/* Breaks after the colon when it does not fit on one line. */
+.name {
+  font: 900 1.3rem/1.1 var(--dots);
+  font-variation-settings: 'ROND' 100;
+}
+.name span {
+  display: inline-block;
 }
 main {
   max-width: 60rem;

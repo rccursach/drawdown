@@ -29,5 +29,10 @@ export const toLocalInput = (iso: string) => {
 
 export const fromLocalInput = (value: string) => (value ? new Date(value).toISOString() : '')
 
+/** How far along a slider its value is, for the lit part of the track. */
+export const sliderFill = (value: number, { min, max }: { min: number; max: number }) => ({
+  '--fill': `${((value - min) / (max - min)) * 100}%`,
+})
+
 /** Accepts a decimal comma. Text that is not a number is NaN, which validation rejects. */
 export const parseNumber = (text: string) => (text.trim() === '' ? NaN : Number(text.trim().replace(',', '.')))

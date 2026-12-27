@@ -58,7 +58,7 @@ const technique = ({ technique }: Pour) =>
       <h2>{{ t('pours.title') }}</h2>
       <ol class="pours">
         <li v-for="(pour, index) in brew.recipe.pours" :key="index">
-          <span class="time">{{ formatDuration(pour.startSeconds) }}</span>
+          <span class="time readout">{{ formatDuration(pour.startSeconds) }}</span>
           <strong>{{ grams(pour.targetGrams) }}</strong>
           <span class="muted">{{ t('pours.adds', { grams: formatNumber(added[index] ?? 0, language) }) }}</span>
           <span class="how">
@@ -85,16 +85,14 @@ const technique = ({ technique }: Pour) =>
 }
 .pours li {
   display: grid;
-  grid-template-columns: 3.5rem auto 1fr;
+  grid-template-columns: 4rem auto 1fr;
   gap: 0.1rem 0.75rem;
   align-items: baseline;
   padding: 0.7rem 0;
   border-top: 1px solid var(--line);
 }
 .time {
-  color: var(--accent);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
+  font-size: 1.25rem;
 }
 .how {
   grid-column: 2 / -1;

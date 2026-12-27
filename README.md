@@ -1,4 +1,4 @@
-# Drawdown
+# Brewers Party : Drawdown
 
 A mobile-first web app for recording pour-over recipes and how they tasted. It works offline, can be installed, and keeps all data on your device. In English and Spanish.
 

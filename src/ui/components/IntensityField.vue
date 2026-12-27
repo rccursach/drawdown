@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import { CVA_INTENSITY } from '@/domain/limits'
+import { sliderFill } from '../format'
 
 defineProps<{ label: string }>()
 /** Null until the slider is touched. */
@@ -19,7 +20,7 @@ const set = (event: Event) => {
   <div class="field">
     <div class="top">
       <span class="name">{{ label }}</span>
-      <output :class="{ muted: model === null }">
+      <output :class="model === null ? 'muted' : 'readout'">
         {{ model === null ? t('cva.notRated') : `${model}/${CVA_INTENSITY.max}` }}
       </output>
       <button
@@ -39,6 +40,7 @@ const set = (event: Event) => {
       :min="CVA_INTENSITY.min"
       :max="CVA_INTENSITY.max"
       :value="model ?? RESTING"
+      :style="sliderFill(model ?? CVA_INTENSITY.min, CVA_INTENSITY)"
       :aria-label="t('cva.intensityOf', { name: label })"
       :aria-valuetext="model === null ? t('cva.notRated') : String(model)"
       @input="set"
@@ -61,6 +63,9 @@ const set = (event: Event) => {
 }
 output {
   margin-left: auto;
+}
+.readout {
+  font-size: 1.25rem;
 }
 input {
   width: 100%;

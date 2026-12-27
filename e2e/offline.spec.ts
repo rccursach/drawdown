@@ -73,7 +73,7 @@ test('after one visit the app opens, saves and shares with the server gone', asy
   await expect(page.getByText('Shared brew')).toBeVisible()
   await link(page, 'Settings').click()
   await expect(button(page, 'Export to a file')).toBeVisible()
-  await link(page, 'Drawdown, all beans').click()
+  await link(page, 'Brewers Party : Drawdown, all beans').click()
   await expect(link(page, /Offline bean/)).toBeVisible()
 })
 
@@ -123,8 +123,8 @@ test('the app can be installed', async ({ page, context }) => {
 test('the bar around the app follows the color mode', async ({ page }) => {
   const color = page.locator('meta[name="theme-color"]')
   await page.goto(url)
-  await expect(color).toHaveAttribute('content', '#16130f')
+  await expect(color).toHaveAttribute('content', '#000')
   await link(page, 'Settings').click()
   await page.getByText('Light', { exact: true }).click()
-  await expect(color).toHaveAttribute('content', '#faf7f2')
+  await expect(color).toHaveAttribute('content', '#fff')
 })

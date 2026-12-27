@@ -1,35 +1,44 @@
 :root {
   color-scheme: dark;
-  --bg: #16130f;
-  --surface: #211c17;
-  --control: #2b251e;
-  --selected: #382d20;
-  --line: #3a3229;
-  --line-strong: #7d6e5c;
-  --text: #f3ede4;
-  --muted: #b8ab9a;
-  --accent: #e8a860;
-  --on-accent: #1d1408;
-  --focus: #8cc4ff;
-  --danger: #ff9a8a;
-  --warning: #f2cf66;
+  --bg: #000;
+  --surface: #000;
+  --control: #0e0e0e;
+  --selected: #1f1f1f;
+  --line: #333;
+  --line-strong: #7a7a7a;
+  --unlit: #2b2b2b;
+  --text: #fff;
+  --muted: #a6a6a6;
+  --accent: #fff;
+  --on-accent: #000;
+  /* The one color, for what a gadget would light up. */
+  --led: #ff6a1f;
+  --focus: #6cb6ff;
+  --danger: #ff8080;
+  --warning: #ffd23f;
+
+  --radius: 0.35rem;
+  --dots: 'Doto Variable', ui-monospace, monospace;
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 }
 
 :root[data-theme='light'] {
   color-scheme: light;
-  --bg: #faf7f2;
-  --surface: #ffffff;
-  --control: #ffffff;
-  --selected: #f6e8d6;
-  --line: #e2d9cc;
-  --line-strong: #8d7d69;
-  --text: #241d15;
-  --muted: #6a5d4d;
-  --accent: #8f4d12;
-  --on-accent: #ffffff;
-  --focus: #1b62b5;
-  --danger: #a82a18;
-  --warning: #775500;
+  --bg: #fff;
+  --surface: #fff;
+  --control: #fff;
+  --selected: #ececec;
+  --line: #bbb;
+  --line-strong: #000;
+  --unlit: #ddd;
+  --text: #000;
+  --muted: #555;
+  --accent: #000;
+  --on-accent: #fff;
+  --led: #c94300;
+  --focus: #0057ff;
+  --danger: #b00020;
+  --warning: #7a5200;
 }
 
 *,
@@ -45,15 +54,26 @@ body {
   font: 1rem/1.5 system-ui, sans-serif;
 }
 
+h1,
+h2,
+.readout {
+  font-family: var(--dots);
+  font-weight: 900;
+  /* Round dots. */
+  font-variation-settings: 'ROND' 100;
+}
+.readout {
+  color: var(--led);
+}
 h1 {
   margin: 0.75rem 0 1.25rem;
-  font-size: 1.6rem;
+  font-size: 1.9rem;
   line-height: 1.25;
   overflow-wrap: anywhere;
 }
 h2 {
   margin: 0;
-  font-size: 1.15rem;
+  font-size: 1.45rem;
 }
 h3 {
   font-size: 1rem;
@@ -78,7 +98,7 @@ button,
   min-height: 2.75rem;
   padding: 0.4rem 1rem;
   border: 1px solid var(--line-strong);
-  border-radius: 0.6rem;
+  border-radius: var(--radius);
   background: var(--control);
   color: var(--text);
   font: inherit;
@@ -116,7 +136,7 @@ textarea {
   min-height: 2.75rem;
   padding: 0.4rem 0.75rem;
   border: 1px solid var(--line-strong);
-  border-radius: 0.6rem;
+  border-radius: var(--radius);
   background: var(--control);
   color: var(--text);
   font: inherit;
@@ -125,14 +145,47 @@ select {
   padding-right: 2rem;
   appearance: none;
   background: var(--control)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2394846f' stroke-width='1.5'/%3E%3C/svg%3E")
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23808080' stroke-width='1.5'/%3E%3C/svg%3E")
     no-repeat right 0.75rem center / 0.65rem;
 }
 input[type='range'] {
   flex: 1;
   min-width: 0;
   height: 2.75rem;
-  accent-color: var(--accent);
+  margin: 0;
+  background: none;
+  appearance: none;
+  cursor: pointer;
+  /* A row of dots, lit up to the value. --fill comes from sliderFill. */
+  --track:
+    radial-gradient(circle, transparent 32%, var(--surface) 38%) 0 50% / 0.5rem 0.5rem,
+    linear-gradient(to right, var(--led) var(--fill), var(--line-strong) var(--fill));
+}
+input[type='range']::-webkit-slider-runnable-track {
+  height: 0.5rem;
+  background: var(--track);
+}
+input[type='range']::-moz-range-track {
+  height: 0.5rem;
+  background: var(--track);
+}
+input[type='range']::-webkit-slider-thumb {
+  width: 1.1rem;
+  height: 1.75rem;
+  margin-top: -0.625rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--accent);
+  box-shadow: 0 0 0 0.2rem var(--surface);
+  appearance: none;
+}
+input[type='range']::-moz-range-thumb {
+  width: 1.1rem;
+  height: 1.75rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--accent);
+  box-shadow: 0 0 0 0.2rem var(--surface);
 }
 
 .field {
@@ -143,10 +196,14 @@ input[type='range'] {
   padding: 0;
   border: 0;
 }
+.label,
+.facts dt {
+  color: var(--muted);
+  font: 0.8rem/1.5 var(--mono);
+  letter-spacing: 0.02em;
+}
 .label {
   padding: 0;
-  color: var(--muted);
-  font-size: 0.9rem;
 }
 legend.label {
   margin-bottom: 0.3rem;
@@ -182,7 +239,7 @@ input[type='checkbox'] {
 .card {
   padding: 1rem;
   border: 1px solid var(--line);
-  border-radius: 0.8rem;
+  border-radius: var(--radius);
   background: var(--surface);
 }
 .columns {
@@ -224,10 +281,6 @@ input[type='checkbox'] {
   grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
   gap: 0.9rem;
   margin: 0;
-}
-.facts dt {
-  color: var(--muted);
-  font-size: 0.9rem;
 }
 .facts dd {
   margin: 0;

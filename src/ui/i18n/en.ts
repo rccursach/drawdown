@@ -13,7 +13,7 @@ const en = {
     newer: 'This was made with a newer version of Drawdown. Update the app, then try again.',
     loadFailed: 'Your data could not be loaded. Try reloading the page.',
   },
-  nav: { home: 'Drawdown, all beans', settings: 'Settings' },
+  nav: { home: 'Brewers Party : Drawdown, all beans', settings: 'Settings' },
   list: { sortBy: 'Sort by', ascending: 'Ascending', descending: 'Descending' },
   beans: {
     title: 'Beans',

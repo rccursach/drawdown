@@ -11,6 +11,7 @@ import App from '@/ui/App.vue'
 import { i18n } from '@/ui/i18n'
 import { createAppRouter } from '@/ui/router'
 import { usePreferencesStore } from '@/ui/stores/preferences'
+import '@/ui/styles/dots.css'
 import '@/ui/styles/base.css'
 import { useCasesKey } from '@/ui/useCases'
 
