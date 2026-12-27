@@ -52,7 +52,7 @@ const en = {
     gear: 'Gear',
     recipe: 'Recipe',
     tasting: 'Tasting',
-    advanced: 'Advanced tasting',
+    advanced: 'Advanced',
   },
   recipe: {
     temperature: 'Temperature',
@@ -142,6 +142,7 @@ const en = {
     roastDateInvalid: 'Check the roast date.',
     coffeeInvalid: 'Enter the coffee dose in grams.',
     waterInvalid: 'Enter the water dose in grams.',
+    mineralsInvalid: 'Check the ppm of the water.',
     totalTimeInvalid: 'Enter the total time.',
     temperatureInvalid: 'The temperature is out of range.',
     pourRequired: 'Add at least one pour.',
@@ -194,6 +195,11 @@ const en = {
     newBean: 'New bean',
     beanName: 'Name of the new bean',
     import: 'Import brew',
+  },
+  water: {
+    name: 'Water name',
+    minerals: 'Minerals',
+    notes: 'Water notes',
   },
   tds: {
     measured: 'I measured TDS',

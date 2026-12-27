@@ -9,12 +9,18 @@ import { usePreferencesStore } from '../stores/preferences'
 import AdvancedSection from './AdvancedSection.vue'
 import { CVA_ATTRIBUTES } from './cvaAttributes'
 
-/** Read-only TDS and CVA. Shows nothing when a brew has neither. */
+/** Read-only water, TDS and CVA. Shows nothing when a brew has none of them. */
 const props = defineProps<{ brew: Pick<Brew, 'recipe' | 'tds' | 'cva'> }>()
 const { t } = useI18n()
 const preferences = usePreferencesStore()
 const number = (value: number, digits = 1) => formatNumber(value, preferences.preferences.language, digits)
 
+const water = computed(() => {
+  const { water } = props.brew.recipe
+  if (!water) return null
+  const minerals = water.ppm === null ? '' : `${number(water.ppm)} ppm`
+  return { notes: water.notes, text: [water.name, minerals].filter(Boolean).join(', ') }
+})
 const tds = computed(() => {
   const { recipe, tds } = props.brew
   if (!tds) return null
@@ -44,12 +50,24 @@ const attributes = computed(() => {
   )
 })
 const summary = computed(() =>
-  [tds.value && `${t('tds.yield')} ${tds.value.yield}`, attributes.value.length > 0 && 'CVA'].filter(Boolean).join(', '),
+  [water.value?.text, tds.value && `${t('tds.yield')} ${tds.value.yield}`, attributes.value.length > 0 && 'CVA']
+    .filter(Boolean)
+    .join(', '),
 )
 </script>
 
 <template>
-  <AdvancedSection v-if="tds || attributes.length" :summary="summary">
+  <AdvancedSection v-if="water || tds || attributes.length" :summary="summary">
+    <dl v-if="water" class="facts">
+      <div>
+        <dt>{{ t('recipe.water') }}</dt>
+        <dd>{{ water.text || t('common.none') }}</dd>
+      </div>
+      <div v-if="water.notes">
+        <dt>{{ t('water.notes') }}</dt>
+        <dd class="notes">{{ water.notes }}</dd>
+      </div>
+    </dl>
     <dl v-if="tds" class="facts">
       <div>
         <dt>{{ t('tds.tds') }}</dt>

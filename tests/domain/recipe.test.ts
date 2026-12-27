@@ -69,6 +69,13 @@ describe('extraction yield', () => {
 })
 
 describe('validation', () => {
+  it('accepts any water, and rejects a ppm that is not a number', () => {
+    const withPpm = (ppm: number | null) => recipeProblems({ ...createBaseRecipe(), water: { name: '', ppm, notes: '' } })
+    expect([null, 0, 82.5].flatMap(withPpm)).toEqual([])
+    expect(withPpm(NaN)).toEqual(['mineralsInvalid'])
+    expect(withPpm(-1)).toEqual(['mineralsInvalid'])
+  })
+
   const brew = () => ({ recipe: createBaseRecipe(), brewedAt: '2026-12-27T10:00:00Z', score: null, tds: null, cva: null })
   const attribute = { intensity: null, notes: '' }
   const cva = {

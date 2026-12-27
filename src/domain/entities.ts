@@ -59,6 +59,14 @@ export interface Grind {
   unit: 'clicks' | 'dial' | 'turns'
 }
 
+/** What is in the water, not how much of it there is. Every value is optional. */
+export interface Water {
+  name: string
+  /** Dissolved minerals. */
+  ppm: number | null
+  notes: string
+}
+
 export interface Recipe {
   methodId: Id | null
   filterId: Id | null
@@ -66,6 +74,8 @@ export interface Recipe {
   grind: Grind
   coffeeGrams: number
   waterGrams: number
+  /** Null when nothing about it was filled in. */
+  water: Water | null
   totalSeconds: number
   pours: Pour[]
 }

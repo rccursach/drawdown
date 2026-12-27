@@ -36,6 +36,7 @@ export const createBaseRecipe = (): Recipe => ({
   grind: { grinderId: DEFAULT_GRINDER_ID, setting: '25', unit: 'clicks' },
   coffeeGrams: 20,
   waterGrams: 300,
+  water: null,
   totalSeconds: 180,
   pours: basePours(20, 300, 180),
 })

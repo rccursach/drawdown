@@ -6,6 +6,7 @@ import { createEmptyCva, cvaOrNull } from '@/domain/cva'
 import type { Grind, Id, Temperature } from '@/domain/entities'
 import { TEMPERATURE } from '@/domain/limits'
 import { formatRatio } from '@/domain/recipe'
+import { createEmptyWater, waterOrNull } from '@/domain/water'
 import AdvancedSection from '../components/AdvancedSection.vue'
 import CvaField from '../components/CvaField.vue'
 import DurationField from '../components/DurationField.vue'
@@ -18,6 +19,7 @@ import ScoreField from '../components/ScoreField.vue'
 import SegmentedField from '../components/SegmentedField.vue'
 import TdsField from '../components/TdsField.vue'
 import UpLink from '../components/UpLink.vue'
+import WaterField from '../components/WaterField.vue'
 import { fromLocalInput, toLocalInput } from '../format'
 import { useCatalogStore } from '../stores/catalog'
 import { useLoad } from '../useLoad'
@@ -42,7 +44,8 @@ const loadInput = async (): Promise<BrewInput> => {
 }
 const { data, failure } = useLoad(async () => {
   const brew = reactive(await loadInput())
-  return { brew, cva: ref(brew.cva ?? createEmptyCva()), bean: await getBean(brew.beanId) }
+  const water = ref(brew.recipe.water ?? createEmptyWater())
+  return { brew, water, cva: ref(brew.cva ?? createEmptyCva()), bean: await getBean(brew.beanId) }
 })
 
 const brewedAt = computed({
@@ -73,12 +76,15 @@ const grindUnits = computed(() =>
 // An error inside a collapsed section would be hard to find.
 const advanced = ref<InstanceType<typeof AdvancedSection>>()
 watch(errors, (keys) => {
-  if (keys.some((key) => ['problems.tdsInvalid', 'problems.cvaInvalid'].includes(key))) advanced.value?.show()
+  const inside = ['problems.mineralsInvalid', 'problems.tdsInvalid', 'problems.cvaInvalid']
+  if (keys.some((key) => inside.includes(key))) advanced.value?.show()
 })
 
 const save = () =>
   run(async () => {
-    const input = { ...data.value!.brew, cva: cvaOrNull(data.value!.cva.value) }
+    const { brew, water, cva } = data.value!
+    const recipe = { ...brew.recipe, water: waterOrNull(water.value) }
+    const input = { ...brew, recipe, cva: cvaOrNull(cva.value) }
     const { id } = props.brewId ? await updateBrew(props.brewId, input) : await addBrew(input)
     await catalog.load() // Saving stars the gear that was used.
     await leaveFor({ name: 'brew', params: { brewId: id } })
@@ -165,7 +171,9 @@ const save = () =>
         <span class="label">{{ t('brews.date') }}</span>
         <input v-model="brewedAt" type="datetime-local" />
       </label>
-      <AdvancedSection ref="advanced">
+      <!-- The water carries over from the last recipe, so its name shows even when collapsed. -->
+      <AdvancedSection ref="advanced" :summary="data.water.value.name">
+        <WaterField v-model="data.water.value" />
         <TdsField
           v-model="data.brew.tds"
           :coffee-grams="data.brew.recipe.coffeeGrams"

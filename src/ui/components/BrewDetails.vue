@@ -5,7 +5,7 @@ import type { Brew, Id, Pour } from '@/domain/entities'
 import { addedGrams, formatRatio } from '@/domain/recipe'
 import { formatDose, formatDuration, formatNumber } from '../format'
 import { usePreferencesStore } from '../stores/preferences'
-import TastingFacts from './TastingFacts.vue'
+import AdvancedFacts from './AdvancedFacts.vue'
 
 /** Everything about a brew except its date and score. Read-only. */
 const props = defineProps<{
@@ -66,7 +66,7 @@ const technique = ({ technique }: Pour) =>
       </ol>
     </section>
 
-    <TastingFacts :brew="brew" />
+    <AdvancedFacts :brew="brew" />
   </div>
 </template>
 

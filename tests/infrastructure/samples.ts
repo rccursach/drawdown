@@ -1,6 +1,6 @@
 import type { SharedBrew } from '@/domain/sharing'
 
-/** Everything filled in, with built-in gear, added gear, and text that needs care. */
+/** Everything version 1 can hold, with built-in gear, added gear, and text that needs care. */
 export const FULL: SharedBrew = {
   brewedAt: '2026-12-27T10:00:05.000Z',
   recipe: {
@@ -10,6 +10,7 @@ export const FULL: SharedBrew = {
     temperature: { mode: 'cold', celsius: 25 },
     coffeeGrams: 15.5,
     waterGrams: 250,
+    water: null,
     totalSeconds: 165,
     pours: [
       { targetGrams: 45, startSeconds: 0, turbulence: 'high', technique: { mode: 'simple', type: 'zigzag' } },
@@ -53,9 +54,14 @@ export const SMALL: SharedBrew = {
     temperature: { mode: 'hot', celsius: 90 },
     coffeeGrams: 20,
     waterGrams: 300,
+    water: null,
     totalSeconds: 180,
     pours: [{ targetGrams: 300, startSeconds: 0, turbulence: 'medium', technique: { mode: 'simple', type: 'circular' } }],
   },
   bean: null,
   tasting: null,
 }
+
+export const WATER = { name: 'Agua “dulce”', ppm: 82.5, notes: 'Half Vittel, half distilled' }
+/** FULL with what version 2 added. */
+export const FULL_WITH_WATER: SharedBrew = { ...FULL, recipe: { ...FULL.recipe, water: WATER } }

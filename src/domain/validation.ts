@@ -6,6 +6,7 @@ export type Problem =
   | 'roastDateInvalid'
   | 'coffeeInvalid'
   | 'waterInvalid'
+  | 'mineralsInvalid'
   | 'totalTimeInvalid'
   | 'temperatureInvalid'
   | 'pourRequired'
@@ -31,6 +32,8 @@ export const recipeProblems = (recipe: Recipe): Problem[] => {
   const problems: Problem[] = []
   if (!isPositive(recipe.coffeeGrams)) problems.push('coffeeInvalid')
   if (!isPositive(recipe.waterGrams)) problems.push('waterInvalid')
+  const ppm = recipe.water?.ppm ?? null
+  if (ppm !== null && !isNotNegative(ppm)) problems.push('mineralsInvalid')
   if (!isPositive(recipe.totalSeconds)) problems.push('totalTimeInvalid')
   if (!isWithin(recipe.temperature.celsius, TEMPERATURE[recipe.temperature.mode])) problems.push('temperatureInvalid')
   if (recipe.pours.length === 0) problems.push('pourRequired')

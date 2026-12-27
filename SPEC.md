@@ -92,6 +92,7 @@ Roasters, varieties, processes, brands, methods, filters and grinders are lists 
 | Total time | minutes:seconds | 3:00 |
 | Pours | list, at least one | see section 6 |
 | Notes | text | empty |
+| Water name, minerals (ppm) and notes | all optional, in the advanced section | from template, else empty |
 | Score | 😡 🫤 😐 🙂 🤩 for 1 to 5 | unset |
 
 - Ratio is water ÷ coffee, shown to one decimal without a trailing `.0`.
@@ -154,9 +155,14 @@ The brew finishes at 3:00. Default turbulence is medium and default type is circ
 - The base template lives in the app code. "Reset template" in Settings returns to it.
 - Changing the template never affects existing brews.
 
-## 7. Advanced tasting
+## 7. Advanced section
 
 This section is collapsed by default. A setting keeps it open. Every value is optional, and an untouched slider is stored as empty, not zero.
+
+### Water
+
+- A name, dissolved minerals in ppm, and short notes. 0 ppm is a valid value.
+- Water belongs to the recipe, so "Brew again", the template and every share link include it. The collapsed section shows its name.
 
 ### TDS and extraction yield
 
@@ -211,6 +217,7 @@ Version rules:
 - Once released, a version's field order never changes. Any change to the fields is a new version.
 - Share codes are never changed or reused, even if an option is removed from the list.
 - New links always use the latest version.
+- Version 1 is the first release. Version 2 adds the water.
 
 Security:
 
@@ -285,6 +292,7 @@ interface Recipe {
   temperature: { mode: 'hot' | 'cold'; celsius: number }
   grind: { grinderId: Id | null; setting: string; unit: 'clicks' | 'dial' | 'turns' }
   coffeeGrams: number; waterGrams: number
+  water: { name: string; ppm: number | null; notes: string } | null
   totalSeconds: number
   pours: Pour[]
 }

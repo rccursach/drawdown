@@ -54,7 +54,7 @@ const es: Messages = {
     gear: 'Equipo',
     recipe: 'Receta',
     tasting: 'Cata',
-    advanced: 'Cata avanzada',
+    advanced: 'Avanzado',
   },
   recipe: {
     temperature: 'Temperatura',
@@ -145,6 +145,7 @@ const es: Messages = {
     roastDateInvalid: 'Revisa la fecha de tueste.',
     coffeeInvalid: 'Escribe la dosis de café en gramos.',
     waterInvalid: 'Escribe la dosis de agua en gramos.',
+    mineralsInvalid: 'Revisa las ppm del agua.',
     totalTimeInvalid: 'Escribe el tiempo total.',
     temperatureInvalid: 'La temperatura está fuera de rango.',
     pourRequired: 'Agrega al menos un vertido.',
@@ -197,6 +198,11 @@ const es: Messages = {
     newBean: 'Nuevo café',
     beanName: 'Nombre del nuevo café',
     import: 'Importar preparación',
+  },
+  water: {
+    name: 'Nombre del agua',
+    minerals: 'Minerales',
+    notes: 'Notas del agua',
   },
   tds: {
     measured: 'Medí el TDS',

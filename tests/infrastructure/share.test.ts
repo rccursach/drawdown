@@ -5,7 +5,8 @@ import { MAIN_TASTES, MOUTHFEEL_DESCRIPTORS, OLFACTORY_GROUPS } from '@/domain/e
 import { deflate, toBase64Url } from '@/infrastructure/share/bytes'
 import { shareCodec } from '@/infrastructure/share/codec'
 import { CODES, encodeVersion1 } from '@/infrastructure/share/version1'
-import { FULL, SMALL } from './samples'
+import { encodeVersion2 } from '@/infrastructure/share/version2'
+import { FULL, FULL_WITH_WATER, SMALL } from './samples'
 
 /** Links as they exist in the wild. NEVER change these: if one fails, old links have stopped working. */
 const VERSION_1_LINKS = {
@@ -14,10 +15,17 @@ const VERSION_1_LINKS = {
   small: 'AlM5pVzWlm8DAzQu4ojI1AABaFM0BLMy0kZTNASwAAQDAwA',
 }
 
-const link = (content: unknown, prefix = 'A') => prefix + toBase64Url(encode(content))
+const VERSION_2_LINKS = {
+  fullCompressed: 'DTY8xS8NAGIaTGFBcOjiITt-okGrVulmtg6WIolIRdDuaz3r0kpS7lDp2dPXSgKCFQFsUBLGzS8ExiZOLo5n8B0InaXXwWV7eZ3v8t2rms3cbT3zJ_iGpIYekeffaT5ptyKyqsrtPGXsoOhZaxMROdmldU-fC_LIyJhpGPa-VVjTNj4ZpJczP__rHEnMaIGqUE-ZHwzN1EPhPe0RAgTkcBSQ3fqe0cxqngnjmKj7Ktj4ONqhVAcHLuUtwbOTc4TnCkLsLK4ub06UGomuA-DdAbBPKDIltAKNVBPLnHU7sCuoy3PpeGxO9-97U_S4RFrVRKrOtQXCtS1WXSrfAiCtTgTcZSE33nrcrdTLKN-usjEmzHeaPg3HPS5GwczihrovMgIvRMalwKWNo_gA',
+  fullPlain: 'Clc5rMOGlm80D6JKxUGFwZXIg4oCcw7HigJ0gMDIBkqRNaWxsqEhvbWVtYWRlozQuNQIBGctALwAAAAAAAMz6zKWTlC0AAgKVzPotAMtAGgAAAAAAAKtTbG93IHNwaXJhbJXM-loBwKCVrkxhcyBGbG9yZXMg4piVo1NFWc0PoM0TiM1RNJTZTzxpbWcgc3JjPXggb25lcnJvcj1hbGVydCgxKT4KU3dlZXQsIHN3ZWV0LCBzd2VldCBhbmQgY2xlYW4sIGxpa2UgYSBzd2VldCBvcmFuZ2UEkss_9zMzMzMzM8zUlZMIp0phc21pbmWSABeUwKCRBJIBBJIApEZsYXSSD6CTB6CSAgSTsEFndWEg4oCcZHVsY2XigJ3LQFSgAAAAAAC7SGFsZiBWaXR0ZWwsIGhhbGYgZGlzdGlsbGVk',
+  small: 'Clc5pVzWlm8DAzQu4ojI1AABaFM0BLMy0kZTNASwAAQDAwMA',
+}
+const LINKS = [...Object.values(VERSION_1_LINKS), ...Object.values(VERSION_2_LINKS)]
+
+const link = (content: unknown, prefix = 'C') => prefix + toBase64Url(encode(content))
 /** The content of a valid link, with one value changed. */
 const changed = (path: number[], value: unknown) => {
-  const content = structuredClone(encodeVersion1(FULL)) as unknown[]
+  const content = structuredClone(encodeVersion2(FULL_WITH_WATER)) as unknown[]
   const parent = path.slice(0, -1).reduce<unknown[]>((at, index) => at[index] as unknown[], content)
   parent[path.at(-1)!] = value
   return link(content)
@@ -35,12 +43,9 @@ describe('share links, version 1', () => {
     expect(await shareCodec.decode(VERSION_1_LINKS.small)).toEqual(SMALL)
   })
 
-  it('are written in the same format, compressed only when that is shorter', async () => {
-    expect(link(encodeVersion1(FULL))).toBe(VERSION_1_LINKS.fullPlain)
-    const full = await shareCodec.encode(FULL)
-    expect(full[0]).toBe('B')
-    expect(full.length).toBeLessThan(VERSION_1_LINKS.fullPlain.length)
-    expect(await shareCodec.encode(SMALL)).toBe(VERSION_1_LINKS.small)
+  it('keep their format', () => {
+    expect(link(encodeVersion1(FULL), 'A')).toBe(VERSION_1_LINKS.fullPlain)
+    expect(link(encodeVersion1(SMALL), 'A')).toBe(VERSION_1_LINKS.small)
   })
 
   it('have a code for every choice in the app', () => {
@@ -50,9 +55,25 @@ describe('share links, version 1', () => {
   })
 })
 
+describe('share links, version 2', () => {
+  it('open with exactly the expected values, compressed or not', async () => {
+    expect(await shareCodec.decode(VERSION_2_LINKS.fullCompressed)).toEqual(FULL_WITH_WATER)
+    expect(await shareCodec.decode(VERSION_2_LINKS.fullPlain)).toEqual(FULL_WITH_WATER)
+    expect(await shareCodec.decode(VERSION_2_LINKS.small)).toEqual(SMALL)
+  })
+
+  it('are written in the same format, compressed only when that is shorter', async () => {
+    expect(link(encodeVersion2(FULL_WITH_WATER))).toBe(VERSION_2_LINKS.fullPlain)
+    const full = await shareCodec.encode(FULL_WITH_WATER)
+    expect(full[0]).toBe('D')
+    expect(full.length).toBeLessThan(VERSION_2_LINKS.fullPlain.length)
+    expect(await shareCodec.encode(SMALL)).toBe(VERSION_2_LINKS.small)
+  })
+})
+
 describe('bad share links', () => {
   it('are damaged when cut short anywhere', async () => {
-    for (const whole of Object.values(VERSION_1_LINKS)) {
+    for (const whole of LINKS) {
       for (let length = 0; length < whole.length; length++) {
         expect(await reasonFor(whole.slice(0, length)), `first ${length} characters`).toBe('damaged')
       }
@@ -60,7 +81,7 @@ describe('bad share links', () => {
   })
 
   it('never fail in an unexpected way when a character changes', async () => {
-    for (const whole of [VERSION_1_LINKS.fullCompressed, VERSION_1_LINKS.fullPlain]) {
+    for (const whole of LINKS) {
       for (let index = 1; index < whole.length; index++) {
         const mangled = whole.slice(0, index) + (whole[index] === 'x' ? 'y' : 'x') + whole.slice(index + 1)
         expect(['opened', 'damaged', 'newer']).toContain(await reasonFor(mangled))
@@ -77,13 +98,15 @@ describe('bad share links', () => {
     ['an extra value', [2], ['Bean', null, null, null, null, 1]],
     ['an empty bean name', [2, 0], ' '],
     ['a date out of range', [0], 1e15],
+    ['text for the ppm', [4, 1], '82'],
+    ['water with too few values', [4], ['Tap', 82]],
     ['an object', [2], { name: 'Bean' }],
   ])('are damaged by %s', async (_name, path, value) => {
     expect(await reasonFor(changed(path, value))).toBe('damaged')
   })
 
   it('ask for an update when they come from a newer version', async () => {
-    expect(await reasonFor(link(encodeVersion1(SMALL), 'C'))).toBe('newer')
+    expect(await reasonFor(link(encodeVersion2(SMALL), 'E'))).toBe('newer')
     expect(await reasonFor(changed([1, 0], 1999))).toBe('newer')
   })
 

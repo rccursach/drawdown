@@ -13,12 +13,14 @@ import {
   type OptionKind,
   type Pour,
   type Recipe,
+  type Water,
 } from '@/domain/entities'
 import { COLOR_MODES, LANGUAGES, type Preferences } from '@/domain/preferences'
 import { damaged, filledText, flag, instant, integer, list, nullable, number, oneOf, reading, record, text, type Check } from './checks'
 
 const APP = 'drawdown'
-const VERSION = 1
+/** Version 2 added the water of a recipe. Version 1 files still open. */
+const VERSION = 2
 
 const KINDS: readonly OptionKind[] = ['roaster', 'variety', 'process', 'brand', 'method', 'filter', 'grinder']
 const FAVORITES: readonly Favorite[] = ['auto', 'starred', 'unstarred']
@@ -40,6 +42,11 @@ const pour: Check<Pour> = (value) => {
   }
 }
 
+const water: Check<Water> = (value) => {
+  const { name, ppm, notes } = record(value)
+  return { name: text(name), ppm: nullable(number)(ppm), notes: text(notes) }
+}
+
 const recipe: Check<Recipe> = (value) => {
   const fields = record(value)
   const temperature = record(fields.temperature)
@@ -55,6 +62,7 @@ const recipe: Check<Recipe> = (value) => {
     },
     coffeeGrams: number(fields.coffeeGrams),
     waterGrams: number(fields.waterGrams),
+    water: nullable(water)(fields.water ?? null),
     totalSeconds: number(fields.totalSeconds),
     pours: list(pour)(fields.pours),
   }
@@ -168,7 +176,7 @@ export const jsonBackupFormat: BackupFormat = {
       const file = record(JSON.parse(source))
       if (file.app !== APP) damaged()
       if (integer(file.formatVersion) > VERSION) throw new UnreadableError('newer')
-      if (file.formatVersion !== VERSION) damaged()
+      if (integer(file.formatVersion) < 1) damaged()
       const catalog = record(file.catalog)
       return {
         exportedAt: instant(file.exportedAt),

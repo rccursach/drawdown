@@ -42,6 +42,7 @@ const fill = async (app: UseCases) => {
   })
   const draft = await app.draftFromTemplate(bean.id)
   draft.recipe.methodId = method.id
+  draft.recipe.water = { name: 'Volvic', ppm: 130, notes: 'Bottled' }
   draft.recipe.pours[1]!.technique = { mode: 'advanced', gramsPerSecond: 6.5, note: 'Slow' }
   const cva = createEmptyCva()
   cva.aroma.descriptors.push('floral')
@@ -114,9 +115,21 @@ describe('backup', () => {
     ['', 'damaged'],
     ['{"beans": []}', 'damaged'],
     ['null', 'damaged'],
-    ['{"app":"drawdown","formatVersion":2}', 'newer'],
+    ['{"app":"drawdown","formatVersion":3}', 'newer'],
   ])('refuses %j', async (text, reason) => {
     await expect(app.readBackup(text)).rejects.toMatchObject({ reason })
+  })
+
+  it('still opens a file from version 1, which had no water', async () => {
+    const { brew } = await fill(app)
+    const file = JSON.parse(await app.exportBackup())
+    file.formatVersion = 1
+    delete file.brews[0].recipe.water
+    delete file.template.water
+    const { brews, template } = await app.readBackup(JSON.stringify(file))
+    const recipe = { ...brew.recipe, water: null }
+    expect(brews).toEqual([{ ...brew, recipe }])
+    expect(template).toEqual(recipe)
   })
 
   it('refuses a brew without its bean', async () => {

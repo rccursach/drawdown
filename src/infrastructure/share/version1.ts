@@ -82,7 +82,7 @@ const encodeTasting = ({ notes, score, tds, cva }: SharedTasting) => {
   ]
 }
 
-export const encodeVersion1 = ({ brewedAt, recipe, bean, tasting }: SharedBrew): unknown => [
+export const encodeVersion1 = ({ brewedAt, recipe, bean, tasting }: SharedBrew): unknown[] => [
   Math.floor(Date.parse(brewedAt) / 1000),
   [
     encodeOption(recipe.method),
@@ -103,7 +103,7 @@ export const encodeVersion1 = ({ brewedAt, recipe, bean, tasting }: SharedBrew):
 
 const builtInKinds = new Map(BUILT_IN_OPTIONS.map(({ shareCode, kind }) => [shareCode, kind]))
 
-const fields = (value: unknown, ...counts: number[]): unknown[] =>
+export const fields = (value: unknown, ...counts: number[]): unknown[] =>
   Array.isArray(value) && counts.includes(value.length) ? value : damaged()
 
 const code = <T>(values: readonly T[]): Check<T> => (value) => values[integer(value)] ?? damaged()
@@ -192,6 +192,7 @@ export const parseVersion1: Check<SharedBrew> = (value) => {
       temperature: { mode: code(CODES.temperature)(mode), celsius: number(celsius) },
       coffeeGrams: number(coffee),
       waterGrams: number(water),
+      water: null, // Added in version 2.
       totalSeconds: number(total),
       pours: list(pour)(pours),
     },
