@@ -81,6 +81,8 @@ export interface Recipe {
   water: Water | null
   totalSeconds: number
   pours: Pour[]
+  /** What the pours cannot say: "Stir the bloom 4 times, open the switch at 2:00". May be empty. */
+  instructions: string
 }
 
 export type Score = 1 | 2 | 3 | 4 | 5

@@ -196,6 +196,7 @@ export const parseVersion1: Check<SharedBrew> = (value) => {
       water: null, // Added in version 2.
       totalSeconds: number(total),
       pours: list(pour)(pours),
+      instructions: '', // Added in version 4.
     },
     bean: nullable(bean)(beanValues),
     tasting: nullable(tasting)(tastingValues),

@@ -69,6 +69,8 @@ const en = {
     turns: 'turns',
     coffee: 'Coffee',
     water: 'Water',
+    instructions: 'Instructions',
+    instructionsExample: 'Example: stir the bloom 4 times, swirl after the first pour, open the switch at 2:00',
     minutes: 'minutes',
     seconds: 'seconds',
   },

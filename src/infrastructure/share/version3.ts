@@ -7,7 +7,7 @@ import { encodeVersion2, parseVersion2 } from './version2'
  * Share format, version 3: the five values of version 2, then the accessories.
  * FROZEN once released, like the others. To change anything, add version4.ts.
  */
-export const encodeVersion3 = (brew: SharedBrew): unknown => [
+export const encodeVersion3 = (brew: SharedBrew): unknown[] => [
   ...encodeVersion2(brew),
   brew.recipe.accessories.map(encodeOption),
 ]

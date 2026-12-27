@@ -7,7 +7,8 @@ import { shareCodec } from '@/infrastructure/share/codec'
 import { CODES, encodeVersion1 } from '@/infrastructure/share/version1'
 import { encodeVersion2 } from '@/infrastructure/share/version2'
 import { encodeVersion3 } from '@/infrastructure/share/version3'
-import { FULL, FULL_WITH_ACCESSORIES, FULL_WITH_WATER, SMALL } from './samples'
+import { encodeVersion4 } from '@/infrastructure/share/version4'
+import { FULL, FULL_WITH_ACCESSORIES, FULL_WITH_INSTRUCTIONS, FULL_WITH_WATER, SMALL } from './samples'
 
 /** Links as they exist in the wild. NEVER change these: if one fails, old links have stopped working. */
 const VERSION_1_LINKS = {
@@ -26,12 +27,17 @@ const VERSION_3_LINKS = {
   fullPlain: 'Els5rMOGlm80D6JKxUGFwZXIg4oCcw7HigJ0gMDIBkqRNaWxsqEhvbWVtYWRlozQuNQIBGctALwAAAAAAAMz6zKWTlC0AAgKVzPotAMtAGgAAAAAAAKtTbG93IHNwaXJhbJXM-loBwKCVrkxhcyBGbG9yZXMg4piVo1NFWc0PoM0TiM1RNJTZTzxpbWcgc3JjPXggb25lcnJvcj1hbGVydCgxKT4KU3dlZXQsIHN3ZWV0LCBzd2VldCBhbmQgY2xlYW4sIGxpa2UgYSBzd2VldCBvcmFuZ2UEkss_9zMzMzMzM8zUlZMIp0phc21pbmWSABeUwKCRBJIBBJIApEZsYXSSD6CTB6CSAgSTsEFndWEg4oCcZHVsY2XigJ3LQFSgAAAAAAC7SGFsZiBWaXR0ZWwsIGhhbGYgZGlzdGlsbGVkk80XcJKoUmFpbiBjYXADpVNwb29u',
   small: 'Els5pVzWlm8DAzQu4ojI1AABaFM0BLMy0kZTNASwAAQDAwMCQ',
 }
-const LINKS = [VERSION_1_LINKS, VERSION_2_LINKS, VERSION_3_LINKS].flatMap((links) => Object.values(links))
+const VERSION_4_LINKS = {
+  fullCompressed: 'HTY-xSxxBGMX3zoMEG4sUotVXJnBeLuZsJCZnERExmLghkHSfu5-3w83OLDMjl3Rb2jp7SwLJwYIeEQIh1mmElLebysbSrfwPhKvkLhZ5zeP9eMV7n_92m1fDr8XMtT17jREpKONvf87KeADN5Yo9ecU4P92UIYXo03GrsVKtLIzaj52p8nE-TPpLTrWa5uMlZ9Re_Md_uFz2QEdMIU_z8YfKeZb-3EYNG1wq0lB-SY_dl--Luax4cFi8afUvd56xsANaeWsfQQpSSqo15KTMwyePns-6PSJTB_2fAQofPE4o6sBZlwDvuFQoOlSzoxc3T6fKL9Lk_vct1CETZJ35_nl2VLOVmnVONjgaO5cl9zJbrSW_1jsHOLnvH3CPyngwar_Npn9-byLfh3fMGOJ1CCbBZ9owzslPivnInu4iE-BhNDN0IynF5a5rmAITEOxxKUNogWEhaegxEwCCF8hIG-Z1G7M7EYlpUfeY8QJAA8urzSaUcTLZ0iFh-KcyHjRuAQ',
+  fullPlain: 'Gl85rMOGlm80D6JKxUGFwZXIg4oCcw7HigJ0gMDIBkqRNaWxsqEhvbWVtYWRlozQuNQIBGctALwAAAAAAAMz6zKWTlC0AAgKVzPotAMtAGgAAAAAAAKtTbG93IHNwaXJhbJXM-loBwKCVrkxhcyBGbG9yZXMg4piVo1NFWc0PoM0TiM1RNJTZTzxpbWcgc3JjPXggb25lcnJvcj1hbGVydCgxKT4KU3dlZXQsIHN3ZWV0LCBzd2VldCBhbmQgY2xlYW4sIGxpa2UgYSBzd2VldCBvcmFuZ2UEkss_9zMzMzMzM8zUlZMIp0phc21pbmWSABeUwKCRBJIBBJIApEZsYXSSD6CTB6CSAgSTsEFndWEg4oCcZHVsY2XigJ3LQFSgAAAAAAC7SGFsZiBWaXR0ZWwsIGhhbGYgZGlzdGlsbGVkk80XcJKoUmFpbiBjYXADpVNwb29u2VJTdGlyIHRoZSBibG9vbSA0IHRpbWVzIHdpdGggYSBjaG9wc3RpY2suCk9wZW4gdGhlIHN3aXRjaCBhdCAyOjAwIOKAkyDigJxnZW50bHnigJ0u',
+  small: 'Gl85pVzWlm8DAzQu4ojI1AABaFM0BLMy0kZTNASwAAQDAwMCQoA',
+}
+const LINKS = [VERSION_1_LINKS, VERSION_2_LINKS, VERSION_3_LINKS, VERSION_4_LINKS].flatMap((links) => Object.values(links))
 
-const link = (content: unknown, prefix = 'E') => prefix + toBase64Url(encode(content))
+const link = (content: unknown, prefix = 'G') => prefix + toBase64Url(encode(content))
 /** The content of a valid link, with one value changed. */
 const changed = (path: number[], value: unknown) => {
-  const content = structuredClone(encodeVersion3(FULL_WITH_ACCESSORIES)) as unknown[]
+  const content = structuredClone(encodeVersion4(FULL_WITH_INSTRUCTIONS)) as unknown[]
   const parent = path.slice(0, -1).reduce<unknown[]>((at, index) => at[index] as unknown[], content)
   parent[path.at(-1)!] = value
   return link(content)
@@ -81,12 +87,25 @@ describe('share links, version 3', () => {
     expect(await shareCodec.decode(VERSION_3_LINKS.small)).toEqual(SMALL)
   })
 
+  it('keep their format', () => {
+    expect(link(encodeVersion3(FULL_WITH_ACCESSORIES), 'E')).toBe(VERSION_3_LINKS.fullPlain)
+    expect(link(encodeVersion3(SMALL), 'E')).toBe(VERSION_3_LINKS.small)
+  })
+})
+
+describe('share links, version 4', () => {
+  it('open with exactly the expected values, compressed or not', async () => {
+    expect(await shareCodec.decode(VERSION_4_LINKS.fullCompressed)).toEqual(FULL_WITH_INSTRUCTIONS)
+    expect(await shareCodec.decode(VERSION_4_LINKS.fullPlain)).toEqual(FULL_WITH_INSTRUCTIONS)
+    expect(await shareCodec.decode(VERSION_4_LINKS.small)).toEqual(SMALL)
+  })
+
   it('are written in the same format, compressed only when that is shorter', async () => {
-    expect(link(encodeVersion3(FULL_WITH_ACCESSORIES))).toBe(VERSION_3_LINKS.fullPlain)
-    const full = await shareCodec.encode(FULL_WITH_ACCESSORIES)
-    expect(full[0]).toBe('F')
-    expect(full.length).toBeLessThan(VERSION_3_LINKS.fullPlain.length)
-    expect(await shareCodec.encode(SMALL)).toBe(VERSION_3_LINKS.small)
+    expect(link(encodeVersion4(FULL_WITH_INSTRUCTIONS))).toBe(VERSION_4_LINKS.fullPlain)
+    const full = await shareCodec.encode(FULL_WITH_INSTRUCTIONS)
+    expect(full[0]).toBe('H')
+    expect(full.length).toBeLessThan(VERSION_4_LINKS.fullPlain.length)
+    expect(await shareCodec.encode(SMALL)).toBe(VERSION_4_LINKS.small)
   })
 })
 
@@ -119,6 +138,7 @@ describe('bad share links', () => {
     ['a date out of range', [0], 1e15],
     ['text for the ppm', [4, 1], '82'],
     ['water with too few values', [4], ['Tap', 82]],
+    ['instructions that are not text', [6], null],
     ['an empty accessory', [5, 0], null],
     ['a grinder sent as an accessory', [5, 0], 3000],
     ['an object', [2], { name: 'Bean' }],
@@ -127,7 +147,7 @@ describe('bad share links', () => {
   })
 
   it('ask for an update when they come from a newer version', async () => {
-    expect(await reasonFor(link(encodeVersion3(SMALL), 'G'))).toBe('newer')
+    expect(await reasonFor(link(encodeVersion4(SMALL), 'I'))).toBe('newer')
     expect(await reasonFor(changed([1, 0], 1999))).toBe('newer')
   })
 

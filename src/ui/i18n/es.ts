@@ -71,6 +71,8 @@ const es: Messages = {
     turns: 'vueltas',
     coffee: 'Café',
     water: 'Agua',
+    instructions: 'Instrucciones',
+    instructionsExample: 'Ejemplo: revuelve el bloom 4 veces, gira tras el primer vertido, abre el switch a los 2:00',
     minutes: 'minutos',
     seconds: 'segundos',
   },

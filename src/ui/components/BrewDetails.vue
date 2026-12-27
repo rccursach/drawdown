@@ -68,6 +68,11 @@ const technique = ({ technique }: Pour) =>
       </ol>
     </section>
 
+    <section v-if="brew.recipe.instructions">
+      <h2>{{ t('recipe.instructions') }}</h2>
+      <p class="notes instructions">{{ brew.recipe.instructions }}</p>
+    </section>
+
     <AdvancedFacts :brew="brew" />
   </div>
 </template>
@@ -77,6 +82,9 @@ const technique = ({ technique }: Pour) =>
   margin: 0;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+.instructions {
+  margin-top: 0.5rem;
 }
 .pours {
   margin: 0;

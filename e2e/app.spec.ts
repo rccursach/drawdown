@@ -169,6 +169,26 @@ test('a brew can have several accessories', async ({ page }, { project }) => {
   await expect(page.getByText('Orea V4 Fast Bottom, Melodrip')).toBeVisible()
 })
 
+test('a recipe can have instructions, which carry over', async ({ page }, { project }) => {
+  await addBean(page, 'Las Flores')
+  await link(page, 'New brew').click()
+  await page.getByLabel('Instructions').fill('Stir the bloom 4 times with a chopstick.\nOpen the switch at 2:00.\n')
+  await saveBrew(page)
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Instructions' })).toBeVisible()
+  const text = page.getByText('Stir the bloom 4 times')
+  expect(await text.innerText()).toBe('Stir the bloom 4 times with a chopstick.\nOpen the switch at 2:00.')
+  await page.screenshot({ path: `test-results/shots/${project.name}-instructions.png`, fullPage: true })
+
+  await link(page, 'Brew again').click()
+  await expect(page.getByLabel('Instructions')).toHaveValue(/Open the switch at 2:00\.$/)
+  await page.getByLabel('Instructions').scrollIntoViewIfNeeded()
+  await page.getByLabel('Instructions').fill('')
+  await page.screenshot({ path: `test-results/shots/${project.name}-instructions-form.png` })
+  await saveBrew(page)
+  await expect(page.getByRole('heading', { name: 'Instructions' })).toHaveCount(0)
+})
+
 test('beans sort by any column with empty values last', async ({ page }, { project }) => {
   await addBean(page, 'Alpha', 'SEY')
   await addBean(page, 'Bravo')

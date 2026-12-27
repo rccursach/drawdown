@@ -84,7 +84,7 @@ watch(errors, (keys) => {
 const save = () =>
   run(async () => {
     const { brew, water, cva } = data.value!
-    const recipe = { ...brew.recipe, water: waterOrNull(water.value) }
+    const recipe = { ...brew.recipe, water: waterOrNull(water.value), instructions: brew.recipe.instructions.trim() }
     const input = { ...brew, recipe, cva: cvaOrNull(cva.value) }
     const { id } = props.brewId ? await updateBrew(props.brewId, input) : await addBrew(input)
     await catalog.load() // Saving stars the gear that was used.
@@ -161,6 +161,14 @@ const save = () =>
         :water-grams="data.brew.recipe.waterGrams"
         :total-seconds="data.brew.recipe.totalSeconds"
       />
+      <label class="field">
+        <span class="label">{{ t('recipe.instructions') }}</span>
+        <textarea
+          v-model="data.brew.recipe.instructions"
+          rows="4"
+          :placeholder="t('recipe.instructionsExample')"
+        />
+      </label>
     </section>
 
     <section class="card stack">

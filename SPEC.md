@@ -92,6 +92,7 @@ Roasters, varieties, processes, brands, methods, filters, grinders and accessori
 | Ratio | calculated, read-only | 1:15 |
 | Total time | minutes:seconds | 3:00 |
 | Pours | list, at least one | see section 6 |
+| Instructions | text, optional, part of the recipe | from template, else empty |
 | Notes | text | empty |
 | Water name, minerals (ppm) and notes | all optional, in the advanced section | from template, else empty |
 | Score | 😡 🫤 😐 🙂 🤩 for 1 to 5 | unset |
@@ -218,7 +219,7 @@ Version rules:
 - Once released, a version's field order never changes. Any change to the fields is a new version.
 - Share codes are never changed or reused, even if an option is removed from the list.
 - New links always use the latest version.
-- Version 1 is the first release. Version 2 adds the water. Version 3 adds the accessories.
+- Version 1 is the first release. Version 2 adds the water. Version 3 adds the accessories. Version 4 adds the instructions.
 
 Security:
 
@@ -297,6 +298,7 @@ interface Recipe {
   water: { name: string; ppm: number | null; notes: string } | null
   totalSeconds: number
   pours: Pour[]
+  instructions: string
 }
 
 interface Pour {

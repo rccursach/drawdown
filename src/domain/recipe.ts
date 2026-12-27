@@ -40,6 +40,7 @@ export const createBaseRecipe = (): Recipe => ({
   water: null,
   totalSeconds: 180,
   pours: basePours(20, 300, 180),
+  instructions: '',
 })
 
 /** Grams each pour adds, from the cumulative targets. */

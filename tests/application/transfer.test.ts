@@ -44,6 +44,7 @@ const fill = async (app: UseCases) => {
   const draft = await app.draftFromTemplate(bean.id)
   draft.recipe.methodId = method.id
   draft.recipe.accessoryIds = ['builtin-6000', accessory.id]
+  draft.recipe.instructions = 'Stir the bloom 4 times.\nOpen the switch at 2:00.'
   draft.recipe.water = { name: 'Volvic', ppm: 130, notes: 'Bottled' }
   draft.recipe.pours[1]!.technique = { mode: 'advanced', gramsPerSecond: 6.5, note: 'Slow' }
   const cva = createEmptyCva()
@@ -117,21 +118,22 @@ describe('backup', () => {
     ['', 'damaged'],
     ['{"beans": []}', 'damaged'],
     ['null', 'damaged'],
-    ['{"app":"drawdown","formatVersion":4}', 'newer'],
+    ['{"app":"drawdown","formatVersion":5}', 'newer'],
   ])('refuses %j', async (text, reason) => {
     await expect(app.readBackup(text)).rejects.toMatchObject({ reason })
   })
 
-  it('still opens a file from version 1, which had no water or accessories', async () => {
+  it('still opens a file from version 1, which had no water, accessories or instructions', async () => {
     const { brew } = await fill(app)
     const file = JSON.parse(await app.exportBackup())
     file.formatVersion = 1
     for (const recipe of [file.brews[0].recipe, file.template]) {
       delete recipe.water
       delete recipe.accessoryIds
+      delete recipe.instructions
     }
     const { brews, template } = await app.readBackup(JSON.stringify(file))
-    const recipe = { ...brew.recipe, water: null, accessoryIds: [] }
+    const recipe = { ...brew.recipe, water: null, accessoryIds: [], instructions: '' }
     expect(brews).toEqual([{ ...brew, recipe }])
     expect(template).toEqual(recipe)
   })

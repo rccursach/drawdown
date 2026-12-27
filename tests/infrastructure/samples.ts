@@ -23,6 +23,7 @@ export const FULL: SharedBrew = {
       },
       { targetGrams: 250, startSeconds: 90, turbulence: 'medium', technique: { mode: 'advanced', gramsPerSecond: null, note: '' } },
     ],
+    instructions: '',
   },
   bean: {
     name: 'Las Flores ☕',
@@ -59,6 +60,7 @@ export const SMALL: SharedBrew = {
     water: null,
     totalSeconds: 180,
     pours: [{ targetGrams: 300, startSeconds: 0, turbulence: 'medium', technique: { mode: 'simple', type: 'circular' } }],
+    instructions: '',
   },
   bean: null,
   tasting: null,
@@ -74,5 +76,14 @@ export const FULL_WITH_ACCESSORIES: SharedBrew = {
   recipe: {
     ...FULL_WITH_WATER.recipe,
     accessories: [{ shareCode: 6000 }, { name: 'Rain cap', brand: { shareCode: 3 } }, { name: 'Spoon', brand: null }],
+  },
+}
+
+/** With what version 4 added. */
+export const FULL_WITH_INSTRUCTIONS: SharedBrew = {
+  ...FULL_WITH_ACCESSORIES,
+  recipe: {
+    ...FULL_WITH_ACCESSORIES.recipe,
+    instructions: 'Stir the bloom 4 times with a chopstick.\nOpen the switch at 2:00 – “gently”.',
   },
 }

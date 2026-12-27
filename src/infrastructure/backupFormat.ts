@@ -20,8 +20,8 @@ import { COLOR_MODES, LANGUAGES, type Preferences } from '@/domain/preferences'
 import { damaged, filledText, flag, instant, integer, list, nullable, number, oneOf, reading, record, text, type Check } from './checks'
 
 const APP = 'drawdown'
-/** Version 2 added the water of a recipe, and version 3 its accessories. Older files still open. */
-const VERSION = 3
+/** Recipes gained water in version 2, accessories in 3 and instructions in 4. Older files still open. */
+const VERSION = 4
 
 const KINDS: readonly OptionKind[] = ['roaster', 'variety', 'process', 'brand', ...GEAR_KINDS]
 const FAVORITES: readonly Favorite[] = ['auto', 'starred', 'unstarred']
@@ -67,6 +67,7 @@ const recipe: Check<Recipe> = (value) => {
     water: nullable(water)(fields.water ?? null),
     totalSeconds: number(fields.totalSeconds),
     pours: list(pour)(fields.pours),
+    instructions: text(fields.instructions ?? ''),
   }
 }
 
