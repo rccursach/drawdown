@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 import type { Brew, Id } from '@/domain/entities'
 import { formatRatio, ratio } from '@/domain/recipe'
+import BackLink from '../components/BackLink.vue'
 import LoadStatus from '../components/LoadStatus.vue'
 import ScoreBadge from '../components/ScoreBadge.vue'
 import SortableList, { type Column } from '../components/SortableList.vue'
@@ -72,7 +73,8 @@ const columns = computed<Column<Brew>[]>(() => [
 <template>
   <LoadStatus v-if="!data" :failure="failure" />
   <template v-else>
-    <div class="page-title">
+    <BackLink />
+    <div class="page-title first">
       <h1>{{ data.bean.name }}</h1>
       <RouterLink :to="{ name: 'editBean', params: { beanId } }" class="button">{{ t('common.edit') }}</RouterLink>
     </div>
@@ -99,3 +101,9 @@ const columns = computed<Column<Brew>[]>(() => [
     </SortableList>
   </template>
 </template>
+
+<style scoped>
+.first {
+  margin-top: 0;
+}
+</style>

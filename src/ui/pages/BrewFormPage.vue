@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { RouterLink, useRouter } from 'vue-router'
 import type { BrewInput } from '@/application/brews'
 import { createEmptyCva, cvaOrNull } from '@/domain/cva'
 import type { Grind, Id, Temperature } from '@/domain/entities'
@@ -18,16 +17,18 @@ import PoursField from '../components/PoursField.vue'
 import ScoreField from '../components/ScoreField.vue'
 import SegmentedField from '../components/SegmentedField.vue'
 import TdsField from '../components/TdsField.vue'
+import UpLink from '../components/UpLink.vue'
 import { fromLocalInput, toLocalInput } from '../format'
 import { useCatalogStore } from '../stores/catalog'
 import { useLoad } from '../useLoad'
+import { useGoUp } from '../goUp'
 import { useSave } from '../useSave'
 import { useUseCases } from '../useCases'
 
 /** Editing has a brewId. A new brew has a beanId, and maybe the brew it repeats. */
 const props = defineProps<{ beanId?: Id; brewId?: Id; fromBrewId?: Id }>()
 const { t } = useI18n()
-const router = useRouter()
+const { leaveFor } = useGoUp()
 const catalog = useCatalogStore()
 const { getBean, getBrew, draftFromTemplate, draftFromBrew, addBrew, updateBrew } = useUseCases()
 const { errors, saving, run } = useSave()
@@ -80,7 +81,7 @@ const save = () =>
     const input = { ...data.value!.brew, cva: cvaOrNull(data.value!.cva.value) }
     const { id } = props.brewId ? await updateBrew(props.brewId, input) : await addBrew(input)
     await catalog.load() // Saving stars the gear that was used.
-    await router.replace({ name: 'brew', params: { brewId: id } })
+    await leaveFor({ name: 'brew', params: { brewId: id } })
   })
 </script>
 
@@ -177,12 +178,12 @@ const save = () =>
     <div class="save-bar">
       <ErrorList :errors="errors" />
       <div class="actions">
-        <RouterLink
+        <UpLink
           :to="brewId ? { name: 'brew', params: { brewId } } : { name: 'bean', params: { beanId: data.brew.beanId } }"
           class="button"
         >
           {{ t('common.cancel') }}
-        </RouterLink>
+        </UpLink>
         <button type="submit" class="primary" :disabled="saving">{{ t('common.save') }}</button>
       </div>
     </div>

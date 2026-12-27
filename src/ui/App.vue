@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, RouterView } from 'vue-router'
+import UpLink from './components/UpLink.vue'
 import UpdatePrompt from './components/UpdatePrompt.vue'
 import { useCatalogStore } from './stores/catalog'
 
@@ -20,7 +21,7 @@ catalog.load().then(
 
 <template>
   <header class="bar">
-    <RouterLink to="/" class="brand" :aria-label="t('nav.home')">Drawdown</RouterLink>
+    <UpLink to="/" class="brand" :aria-label="t('nav.home')">Drawdown</UpLink>
     <RouterLink to="/settings">{{ t('nav.settings') }}</RouterLink>
   </header>
   <UpdatePrompt />

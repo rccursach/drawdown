@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { COLOR_MODES } from '@/domain/preferences'
+import BackLink from '../components/BackLink.vue'
 import BackupSection from '../components/BackupSection.vue'
 import ErrorList from '../components/ErrorList.vue'
 import SegmentedField from '../components/SegmentedField.vue'
@@ -29,7 +30,8 @@ const reset = () =>
 </script>
 
 <template>
-  <h1>{{ t('settings.title') }}</h1>
+  <BackLink />
+  <h1 class="first">{{ t('settings.title') }}</h1>
   <div class="stack narrow">
     <SegmentedField v-model="preferences.colorMode" :label="t('settings.colorMode')" :options="colorModes" />
     <SegmentedField v-model="preferences.language" :label="t('settings.language')" :options="languages" />
@@ -47,3 +49,9 @@ const reset = () =>
     <BackupSection />
   </div>
 </template>
+
+<style scoped>
+.first {
+  margin-top: 0;
+}
+</style>

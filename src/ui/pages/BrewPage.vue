@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { RouterLink, useRouter } from 'vue-router'
+import { RouterLink } from 'vue-router'
 import type { Id } from '@/domain/entities'
+import BackLink from '../components/BackLink.vue'
 import BrewDetails from '../components/BrewDetails.vue'
 import ConfirmDialog from '../components/ConfirmDialog.vue'
 import ErrorList from '../components/ErrorList.vue'
@@ -10,6 +11,7 @@ import LoadStatus from '../components/LoadStatus.vue'
 import ScoreBadge from '../components/ScoreBadge.vue'
 import ShareDialog from '../components/ShareDialog.vue'
 import { formatDateTime } from '../format'
+import { useGoUp } from '../goUp'
 import { useCatalogStore } from '../stores/catalog'
 import { usePreferencesStore } from '../stores/preferences'
 import { useLoad } from '../useLoad'
@@ -18,7 +20,7 @@ import { useUseCases } from '../useCases'
 
 const props = defineProps<{ brewId: Id }>()
 const { t } = useI18n()
-const router = useRouter()
+const { leaveFor } = useGoUp()
 const { getBrew, getBean, useAsTemplate: saveAsTemplate, deleteBrew } = useUseCases()
 const catalog = useCatalogStore()
 const preferences = usePreferencesStore()
@@ -41,7 +43,7 @@ const promote = () =>
 const remove = () =>
   run(async () => {
     await deleteBrew(props.brewId)
-    await router.replace({ name: 'bean', params: { beanId: data.value!.bean.id } })
+    await leaveFor({ name: 'bean', params: { beanId: data.value!.bean.id } })
   })
 </script>
 
@@ -49,9 +51,7 @@ const remove = () =>
   <LoadStatus v-if="!data" :failure="failure" />
   <div v-else class="stack">
     <div>
-      <RouterLink :to="{ name: 'bean', params: { beanId: data.bean.id } }" class="back">
-        ← {{ data.bean.name }}
-      </RouterLink>
+      <BackLink :to="{ name: 'bean', params: { beanId: data.bean.id } }" :label="data.bean.name" />
       <div class="page-title">
         <h1>{{ formatDateTime(data.brew.brewedAt, language) }}</h1>
         <ScoreBadge :score="data.brew.score" class="big" />
@@ -85,10 +85,6 @@ const remove = () =>
 </template>
 
 <style scoped>
-.back {
-  display: inline-block;
-  padding: 0.5rem 0;
-}
 .page-title {
   margin-top: 0;
 }

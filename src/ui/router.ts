@@ -1,7 +1,8 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
+import { recordTrail } from './goUp'
 
-export const createAppRouter = () =>
-  createRouter({
+export const createAppRouter = () => {
+  const router = createRouter({
     history: createWebHashHistory(),
     scrollBehavior: (_to, _from, saved) => saved ?? { top: 0 },
     routes: [
@@ -25,3 +26,6 @@ export const createAppRouter = () =>
       { path: '/:rest(.*)*', name: 'notFound', component: () => import('./pages/NotFoundPage.vue') },
     ],
   })
+  recordTrail(router)
+  return router
+}

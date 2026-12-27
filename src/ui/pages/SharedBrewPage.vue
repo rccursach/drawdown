@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { displayName } from '@/domain/catalog/displayName'
 import type { Id } from '@/domain/entities'
+import BackLink from '../components/BackLink.vue'
 import BrewDetails from '../components/BrewDetails.vue'
 import ErrorList from '../components/ErrorList.vue'
 import LoadStatus from '../components/LoadStatus.vue'
@@ -69,6 +70,7 @@ const save = () =>
   <LoadStatus v-if="!opened" :failure="failure" />
   <div v-else class="stack">
     <div>
+      <BackLink />
       <p class="muted">{{ t('share.heading') }}</p>
       <div class="page-title">
         <h1>{{ opened.bean?.name ?? formatDateTime(opened.brew.brewedAt, language) }}</h1>

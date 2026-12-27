@@ -305,3 +305,94 @@ test('advanced sections can always start expanded', async ({ page }) => {
   await link(page, 'New brew').click()
   await expect(page.getByLabel('I measured TDS')).toBeVisible()
 })
+
+test('every page has a visible way back to the beans', async ({ page }, { project }) => {
+  const back = link(page, '← Beans')
+  const expectBeanList = () => expect(page.getByRole('heading', { name: 'Beans' })).toBeVisible()
+  await addBean(page, 'Las Flores')
+  await link(page, 'New brew').click()
+  await saveBrew(page)
+  await link(page, '← Las Flores').click()
+  await expect(link(page, 'New brew')).toBeVisible()
+  await page.screenshot({ path: `test-results/shots/${project.name}-back.png` })
+  await back.click()
+  await expectBeanList()
+
+  await link(page, 'Settings').click()
+  await page.screenshot({ path: `test-results/shots/${project.name}-back-settings.png` })
+  await back.click()
+  await expectBeanList()
+
+  for (const address of ['beans/gone', 'nowhere', 'share/Bnonsense', 'share/AlM5pVzWlm8DAzQu4ojI1AABaFM0BLMy0kZTNASwAAQDAwA']) {
+    await page.goto(`/#/${address}`)
+    await back.click()
+    await expectBeanList()
+  }
+})
+
+test('the back button of the phone never goes in circles', async ({ page }) => {
+  // Where each step back leads, down to where the app was opened.
+  const stepsBack = async () => {
+    const seen: string[] = []
+    for (;;) {
+      seen.push((await page.locator('h1').textContent())!)
+      if (await page.evaluate(() => history.state.position === (window as never as { start: number }).start)) return seen
+      const before = page.url()
+      await page.goBack()
+      await expect(page).not.toHaveURL(before)
+      await expect(page.locator('h1')).toBeVisible()
+    }
+  }
+  const isAt = (name: string | RegExp) => expect(page.getByRole('heading', { level: 1, name })).toBeVisible()
+  await page.evaluate(() => Object.assign(window, { start: history.state.position }))
+
+  // Up and down through beans, bean and brew, with every way of going up.
+  await link(page, 'Add bean').click()
+  await link(page, 'Cancel').click()
+  await addBean(page, 'Las Flores')
+  await link(page, 'New brew').click()
+  await link(page, 'Cancel').click()
+  await isAt('Las Flores')
+  await link(page, 'New brew').click()
+  await saveBrew(page)
+  await link(page, 'Edit').click()
+  await saveBrew(page)
+  for (let round = 0; round < 2; round++) {
+    await link(page, 'Drawdown, all beans').click()
+    await isAt('Beans')
+    await link(page, /Las Flores/).click()
+    await page.locator('main').getByRole('link', { name: /20\d\d/ }).click()
+    await link(page, '← Las Flores').click()
+    await isAt('Las Flores')
+    await page.locator('main').getByRole('link', { name: /20\d\d/ }).click()
+    await expect(link(page, 'Brew again')).toBeVisible()
+  }
+  expect(await stepsBack()).toEqual([expect.stringMatching(/20\d\d/), 'Las Flores', 'Beans'])
+
+  // Still true after a reload, and after deleting.
+  await link(page, /Las Flores/).click()
+  await page.locator('main').getByRole('link', { name: /20\d\d/ }).click()
+  await expect(link(page, 'Brew again')).toBeVisible()
+  const start = await page.evaluate(() => (window as never as { start: number }).start)
+  await page.reload()
+  await page.evaluate((start) => Object.assign(window, { start }), start)
+  await button(page, 'Delete').click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click()
+  await isAt('Las Flores')
+  expect(await stepsBack()).toEqual(['Las Flores', 'Beans'])
+})
+
+test('a double tap on a back link goes up only once', async ({ page }) => {
+  await addBean(page, 'Las Flores')
+  await link(page, 'New brew').click()
+  await saveBrew(page)
+  await link(page, '← Las Flores').evaluate((element: HTMLElement) => {
+    element.click()
+    element.click()
+  })
+  await expect(page.getByRole('heading', { name: 'Las Flores' })).toBeVisible()
+  await page.waitForTimeout(300)
+  await expect(page.getByRole('heading', { name: 'Las Flores' })).toBeVisible()
+  await link(page, 'Drawdown, all beans').click()
+  await expect(page.getByRole('heading', { name: 'Beans' })).toBeVisible()
+})

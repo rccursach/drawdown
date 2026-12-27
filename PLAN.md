@@ -60,10 +60,10 @@ The order is inside out: rules first, then storage, then screens. Each phase end
 - a shared brew opens in a clean browser profile and imports correctly
 - HTML in a shared name or note shows as plain text
 
-## Phase 6: Offline and release
+## Phase 6: Offline and release (done)
 
-- PWA manifest, icons, offline cache, "reload" prompt, persistent storage request **(done)**
-- Browser tests for the main flows in section 10 of the spec **(done)**
+- PWA manifest, icons, offline cache, "reload" prompt, persistent storage request
+- Browser tests for the main flows in section 10 of the spec
 - GitHub Pages workflow
 
 **Check:** after one visit, the app opens and saves with the network off. The deployed site opens a share link directly.

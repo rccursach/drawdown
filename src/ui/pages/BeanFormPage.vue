@@ -1,20 +1,21 @@
 <script setup lang="ts">
 import { reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { RouterLink, useRouter } from 'vue-router'
 import type { BeanInput } from '@/application/beans'
 import type { Id } from '@/domain/entities'
 import ConfirmDialog from '../components/ConfirmDialog.vue'
 import ErrorList from '../components/ErrorList.vue'
 import LoadStatus from '../components/LoadStatus.vue'
 import OptionPicker from '../components/OptionPicker.vue'
+import UpLink from '../components/UpLink.vue'
+import { useGoUp } from '../goUp'
 import { useLoad } from '../useLoad'
 import { useSave } from '../useSave'
 import { useUseCases } from '../useCases'
 
 const props = defineProps<{ beanId?: Id }>()
 const { t } = useI18n()
-const router = useRouter()
+const { leaveFor } = useGoUp()
 const { getBean, addBean, updateBean, countBrews, deleteBean } = useUseCases()
 const { errors, saving, run } = useSave()
 
@@ -35,12 +36,12 @@ const save = () =>
   run(async () => {
     const input = { ...data.value!.bean, roastDate: data.value!.bean.roastDate || null }
     const { id } = props.beanId ? await updateBean(props.beanId, input) : await addBean(input)
-    await router.replace({ name: 'bean', params: { beanId: id } })
+    await leaveFor({ name: 'bean', params: { beanId: id } })
   })
 const remove = () =>
   run(async () => {
     await deleteBean(props.beanId!)
-    await router.replace({ name: 'beans' })
+    await leaveFor({ name: 'beans' })
   })
 </script>
 
@@ -64,9 +65,9 @@ const remove = () =>
       <button v-if="beanId" type="button" class="danger" @click="confirmingDelete = true">
         {{ t('common.delete') }}
       </button>
-      <RouterLink :to="beanId ? { name: 'bean', params: { beanId } } : { name: 'beans' }" class="button">
+      <UpLink :to="beanId ? { name: 'bean', params: { beanId } } : { name: 'beans' }" class="button">
         {{ t('common.cancel') }}
-      </RouterLink>
+      </UpLink>
       <button type="submit" class="primary" :disabled="saving">{{ t('common.save') }}</button>
     </div>
     <ConfirmDialog
