@@ -1,0 +1,255 @@
+:root {
+  color-scheme: dark;
+  --bg: #16130f;
+  --surface: #211c17;
+  --control: #2b251e;
+  --selected: #382d20;
+  --line: #3a3229;
+  --line-strong: #7d6e5c;
+  --text: #f3ede4;
+  --muted: #b8ab9a;
+  --accent: #e8a860;
+  --on-accent: #1d1408;
+  --focus: #8cc4ff;
+  --danger: #ff9a8a;
+  --warning: #f2cf66;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #faf7f2;
+  --surface: #ffffff;
+  --control: #ffffff;
+  --selected: #f6e8d6;
+  --line: #e2d9cc;
+  --line-strong: #8d7d69;
+  --text: #241d15;
+  --muted: #6a5d4d;
+  --accent: #8f4d12;
+  --on-accent: #ffffff;
+  --focus: #1b62b5;
+  --danger: #a82a18;
+  --warning: #775500;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+
+h1 {
+  margin: 0.75rem 0 1.25rem;
+  font-size: 1.6rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+h3 {
+  font-size: 1rem;
+}
+p {
+  margin: 0.5rem 0;
+}
+a {
+  color: var(--accent);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+button,
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.4rem 1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 0.6rem;
+  background: var(--control);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.danger {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+button.icon {
+  flex-shrink: 0;
+  min-width: 2.75rem;
+  padding: 0;
+  border-color: transparent;
+  background: none;
+}
+
+/* 1rem text keeps iOS from zooming in on focus. */
+input:not([type='range'], [type='radio'], [type='checkbox']),
+select,
+textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 0.6rem;
+  background: var(--control);
+  color: var(--text);
+  font: inherit;
+}
+select {
+  padding-right: 2rem;
+  appearance: none;
+  background: var(--control)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2394846f' stroke-width='1.5'/%3E%3C/svg%3E")
+    no-repeat right 0.75rem center / 0.65rem;
+}
+input[type='range'] {
+  flex: 1;
+  min-width: 0;
+  height: 2.75rem;
+  accent-color: var(--accent);
+}
+
+.field {
+  display: grid;
+  gap: 0.3rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.label {
+  padding: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+legend.label {
+  margin-bottom: 0.3rem;
+}
+.with-unit {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+input[type='checkbox'] {
+  width: 1.4rem;
+  height: 1.4rem;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+
+.stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+.narrow {
+  max-width: 32rem;
+}
+.card {
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
+  background: var(--surface);
+}
+.columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.wide-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+@media (min-width: 48rem) {
+  .wide-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.page-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 1rem 0;
+}
+.page-title h1 {
+  margin: 0;
+}
+.page-title .button {
+  flex-shrink: 0;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.9rem;
+  margin: 0;
+}
+.facts dt {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.muted {
+  color: var(--muted);
+}
+.warning {
+  margin: 0;
+  color: var(--warning);
+}
+.warning::before {
+  content: '⚠ ';
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
