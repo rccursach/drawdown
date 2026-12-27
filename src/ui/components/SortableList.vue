@@ -12,7 +12,7 @@ export interface Column<T> {
 <script setup lang="ts" generic="T extends { id: string }">
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { RouterLink, type RouteLocationRaw } from 'vue-router'
+import { type RouteLocationRaw, RouterLink, useRouter } from 'vue-router'
 import { sortItems, type SortDirection } from '../sorting'
 import { usePreferencesStore } from '../stores/preferences'
 import { useMediaQuery } from '../useMediaQuery'
@@ -53,6 +53,12 @@ const sortBy = (key: string) => {
 /** Empty values are left out of cards. */
 const summary = (item: T) =>
   middle.value.filter((column) => column.sortBy(item) !== null).map((column) => column.text(item))
+
+const router = useRouter()
+/** For a click beside the link. The link itself, which keyboards use, works on its own. */
+const openRow = (event: MouseEvent, item: T) => {
+  if (!(event.target as Element).closest('a')) void router.push(props.linkTo(item))
+}
 </script>
 
 <template>
@@ -74,7 +80,7 @@ const summary = (item: T) =>
       </tr>
     </thead>
     <tbody>
-      <tr v-for="item in sorted" :key="item.id">
+      <tr v-for="item in sorted" :key="item.id" @click="openRow($event, item)">
         <td v-for="(column, index) in columns" :key="column.key">
           <RouterLink v-if="index === 0" :to="linkTo(item)">{{ column.text(item) }}</RouterLink>
           <slot v-else-if="column === last" name="last" :item="item">{{ column.text(item) }}</slot>
@@ -141,10 +147,8 @@ th:last-child button {
 td:last-child {
   text-align: right;
 }
-/* The link covers its whole row or card. */
-tr,
-li {
-  position: relative;
+tbody tr {
+  cursor: pointer;
 }
 a {
   color: inherit;
@@ -152,16 +156,23 @@ a {
   text-decoration: none;
   overflow-wrap: anywhere;
 }
-a::after {
+/*
+ * On a card, the link covers all of it. Never do this in a table: Safari ignores
+ * "position: relative" on rows, so the link would cover the whole page.
+ */
+li {
+  position: relative;
+}
+li a::after {
   position: absolute;
   inset: 0;
   border-radius: 0.6rem;
   content: '';
 }
-a:focus-visible {
+li a:focus-visible {
   outline: none;
 }
-a:focus-visible::after {
+li a:focus-visible::after {
   outline: 3px solid var(--focus);
 }
 tbody tr:hover,

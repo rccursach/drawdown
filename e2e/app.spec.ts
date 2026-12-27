@@ -396,3 +396,37 @@ test('a double tap on a back link goes up only once', async ({ page }) => {
   await link(page, 'Drawdown, all beans').click()
   await expect(page.getByRole('heading', { name: 'Beans' })).toBeVisible()
 })
+
+test('list links never cover the rest of the page', async ({ page }) => {
+  // Safari ignores "position: relative" on table rows, so nothing may rely on it.
+  await page.addStyleTag({ content: 'tr { position: static !important; }' })
+  await addBean(page, 'Las Flores')
+  await link(page, 'New brew').click()
+  await saveBrew(page)
+  await link(page, 'Drawdown, all beans').click()
+  const home = link(page, 'Drawdown, all beans')
+  const isOnTop = () =>
+    home.evaluate((element) => {
+      const { x, y, width, height } = element.getBoundingClientRect()
+      return document.elementFromPoint(x + width / 2, y + height / 2) === element
+    })
+  await expect(link(page, /Las Flores/)).toBeVisible()
+  expect(await isOnTop()).toBe(true)
+  await link(page, /Las Flores/).click()
+  await expect(page.locator('main').getByRole('link', { name: /20\d\d/ })).toBeVisible()
+  expect(await isOnTop()).toBe(true)
+})
+
+test('a click anywhere on a list row opens it, once', async ({ page }) => {
+  await addBean(page, 'Las Flores', 'SEY')
+  await link(page, 'Drawdown, all beans').click()
+  const entries = await page.evaluate(() => history.state.position)
+  const { x, y } = (await page.getByText('SEY', { exact: true }).boundingBox())!
+  await page.mouse.click(x + 5, y + 5)
+  await expect(page.getByRole('heading', { name: 'Las Flores' })).toBeVisible()
+  expect(await page.evaluate(() => history.state.position)).toBe(entries + 1)
+  await page.goBack()
+  await link(page, /Las Flores/).click()
+  await expect(page.getByRole('heading', { name: 'Las Flores' })).toBeVisible()
+  expect(await page.evaluate(() => history.state.position)).toBe(entries + 1)
+})
