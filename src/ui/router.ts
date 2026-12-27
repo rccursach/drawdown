@@ -8,10 +8,11 @@ import { recordTrail } from './goUp'
  */
 const followEarlyLinks = (router: Router) => {
   let latest: string | undefined
-  const remember = ({ newURL }: HashChangeEvent) => (latest = new URL(newURL).hash.slice(1))
-  window.addEventListener('hashchange', remember)
+  // Not "hashchange", which comes later and could fall between this listener and the router's own.
+  const remember = () => (latest = location.hash.slice(1))
+  window.addEventListener('popstate', remember)
   void router.isReady().finally(() => {
-    window.removeEventListener('hashchange', remember)
+    window.removeEventListener('popstate', remember)
     if (latest !== undefined) void router.replace(latest || '/')
   })
 }

@@ -440,6 +440,8 @@ test('an address entered while the app is still starting is not lost', async ({ 
     await held
     await route.continue()
   })
+  // This event can arrive after the router has started, which is too late to rely on.
+  await page.addInitScript(() => addEventListener('hashchange', (event) => event.stopImmediatePropagation(), true))
   await page.goto('about:blank')
   const firstPage = page.waitForRequest(/BeanListPage.*\.js/)
   await page.goto('/', { waitUntil: 'commit' })
