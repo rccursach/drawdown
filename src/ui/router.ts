@@ -1,5 +1,20 @@
-import { createRouter, createWebHashHistory } from 'vue-router'
+import { createRouter, createWebHashHistory, type Router } from 'vue-router'
 import { recordTrail } from './goUp'
+
+/**
+ * The router listens for address changes only once its first page is up, and
+ * then restores the address it started with. Without this, a link opened in the
+ * tab while the app is still loading would be lost.
+ */
+const followEarlyLinks = (router: Router) => {
+  let latest: string | undefined
+  const remember = ({ newURL }: HashChangeEvent) => (latest = new URL(newURL).hash.slice(1))
+  window.addEventListener('hashchange', remember)
+  void router.isReady().finally(() => {
+    window.removeEventListener('hashchange', remember)
+    if (latest !== undefined) void router.replace(latest || '/')
+  })
+}
 
 export const createAppRouter = () => {
   const router = createRouter({
@@ -27,5 +42,6 @@ export const createAppRouter = () => {
     ],
   })
   recordTrail(router)
+  followEarlyLinks(router)
   return router
 }

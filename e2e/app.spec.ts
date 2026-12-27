@@ -405,6 +405,7 @@ test('list links never cover the rest of the page', async ({ page }) => {
   await saveBrew(page)
   await link(page, 'Drawdown, all beans').click()
   const home = link(page, 'Drawdown, all beans')
+  await expect(page.getByRole('heading', { name: 'Beans' })).toBeVisible()
   const isOnTop = () =>
     home.evaluate((element) => {
       const { x, y, width, height } = element.getBoundingClientRect()
@@ -420,6 +421,7 @@ test('list links never cover the rest of the page', async ({ page }) => {
 test('a click anywhere on a list row opens it, once', async ({ page }) => {
   await addBean(page, 'Las Flores', 'SEY')
   await link(page, 'Drawdown, all beans').click()
+  await expect(page.getByRole('heading', { name: 'Beans' })).toBeVisible()
   const entries = await page.evaluate(() => history.state.position)
   const { x, y } = (await page.getByText('SEY', { exact: true }).boundingBox())!
   await page.mouse.click(x + 5, y + 5)
@@ -429,4 +431,21 @@ test('a click anywhere on a list row opens it, once', async ({ page }) => {
   await link(page, /Las Flores/).click()
   await expect(page.getByRole('heading', { name: 'Las Flores' })).toBeVisible()
   expect(await page.evaluate(() => history.state.position)).toBe(entries + 1)
+})
+
+test('an address entered while the app is still starting is not lost', async ({ page }) => {
+  let release = () => {}
+  const held = new Promise<void>((resolve) => (release = resolve))
+  await page.route(/BeanListPage.*\.js/, async (route) => {
+    await held
+    await route.continue()
+  })
+  await page.goto('about:blank')
+  const firstPage = page.waitForRequest(/BeanListPage.*\.js/)
+  await page.goto('/', { waitUntil: 'commit' })
+  await firstPage
+  await page.evaluate(() => void (location.hash = '#/brews/gone'))
+  release()
+  await expect(page.getByRole('alert')).toContainText('This page has nothing to show.')
+  await expect(page).toHaveURL(/#\/brews\/gone$/)
 })
