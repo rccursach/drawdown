@@ -53,6 +53,10 @@ body {
   color: var(--text);
   font: 1rem/1.5 system-ui, sans-serif;
 }
+/* Lets the last fields of a page scroll above the keyboard. See keyboard.ts. */
+:root[data-keyboard] body {
+  padding-bottom: var(--keyboard);
+}
 
 h1,
 h2,

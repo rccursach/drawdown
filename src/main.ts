@@ -9,6 +9,7 @@ import { protectData } from '@/infrastructure/protectData'
 import { shareCodec } from '@/infrastructure/share/codec'
 import App from '@/ui/App.vue'
 import { i18n } from '@/ui/i18n'
+import { makeRoomForKeyboard } from '@/ui/keyboard'
 import { createAppRouter } from '@/ui/router'
 import { usePreferencesStore } from '@/ui/stores/preferences'
 import '@/ui/styles/dots.css'
@@ -31,6 +32,7 @@ const start = async () => {
   // Before the first render, so the page never flashes in the wrong theme or language.
   await usePreferencesStore().load(navigator.languages)
   app.use(createAppRouter()).mount('#app')
+  makeRoomForKeyboard()
 }
 
 void start()

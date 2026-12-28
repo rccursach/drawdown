@@ -241,6 +241,10 @@ const move = (step: 1 | -1) => {
   max-height: 55dvh;
   overflow-y: auto;
 }
+/* The dialog itself scrolls then: there is no room for a list inside it. */
+:root[data-keyboard] .options {
+  max-height: none;
+}
 h3 {
   margin: 0.75rem 0 0.25rem;
   color: var(--muted);

@@ -249,4 +249,8 @@ const save = () =>
   border-top: 1px solid var(--line);
   background: var(--bg);
 }
+/* Back to the end of the form while typing. See keyboard.ts. */
+:root[data-typing] .save-bar {
+  position: static;
+}
 </style>

@@ -228,6 +228,7 @@ Security:
 
 ## 9. Settings
 
+- While typing on a touch screen, the field with the focus shows above the on-screen keyboard, dialogs fit above it, and the Save bar returns to the end of the form.
 - Color mode: dark (default), pure black with white, or light, pure white with black. Orange is the only accent, for readouts and lit dots. Headings use the dot-matrix font Doto, which ships with the app. The system preference is not followed.
 - Language: English or Spanish. The first visit uses the browser language, falling back to English. **[proposed]**
 - Always show advanced sections expanded

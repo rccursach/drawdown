@@ -67,4 +67,12 @@ h2 {
     border-radius: 1rem;
   }
 }
+/* Fills what the keyboard leaves free. See keyboard.ts. */
+:root[data-keyboard] dialog {
+  top: var(--view-top);
+  bottom: auto;
+  max-height: var(--view-height);
+  margin: 0 auto;
+  border-radius: 0 0 1rem 1rem;
+}
 </style>

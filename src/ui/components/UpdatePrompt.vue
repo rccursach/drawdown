@@ -47,6 +47,10 @@ div[role='status'] {
   border-bottom: 1px solid var(--accent);
   background: var(--selected);
 }
+/* Out of the way while typing. See keyboard.ts. */
+:root[data-typing] .prompt {
+  position: static;
+}
 p {
   margin: 0;
 }
