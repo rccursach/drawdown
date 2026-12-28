@@ -1,16 +1,17 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import type { Brew, Id, Pour } from '@/domain/entities'
-import { addedGrams, formatRatio } from '@/domain/recipe'
-import { formatDose, formatDuration, formatNumber } from '../format'
+import type { Brew } from '@/domain/entities'
+import { addedGrams } from '@/domain/recipe'
+import { pourTechnique, recipeFacts, type NameOf } from '../brewFacts'
+import { formatDuration, formatNumber } from '../format'
 import { usePreferencesStore } from '../stores/preferences'
 import AdvancedFacts from './AdvancedFacts.vue'
 
 /** Everything about a brew except its date and score. Read-only. */
 const props = defineProps<{
   brew: Pick<Brew, 'recipe' | 'notes' | 'tds' | 'cva'>
-  nameOf: (id: Id | null) => string | null
+  nameOf: NameOf
 }>()
 const { t } = useI18n()
 const preferences = usePreferencesStore()
@@ -18,29 +19,8 @@ const preferences = usePreferencesStore()
 const language = computed(() => preferences.preferences.language)
 const grams = (value: number) => `${formatNumber(value, language.value)} g`
 
-const facts = computed(() => {
-  const { recipe } = props.brew
-  const { grind, temperature } = recipe
-  const accessories = recipe.accessoryIds.map(props.nameOf).filter(Boolean).join(', ')
-  const setting = grind.setting && `${grind.setting} ${t(`recipe.${grind.unit}`)}`
-  return [
-    { label: t('brews.method'), value: props.nameOf(recipe.methodId) },
-    { label: t('brews.filter'), value: props.nameOf(recipe.filterId) },
-    ...(accessories ? [{ label: t('brews.accessories'), value: accessories }] : []),
-    { label: t('recipe.grinder'), value: [props.nameOf(grind.grinderId), setting].filter(Boolean).join(', ') },
-    { label: t('recipe.temperature'), value: `${temperature.celsius} °C` },
-    { label: t('brews.dose'), value: formatDose(recipe.coffeeGrams, recipe.waterGrams, language.value) },
-    { label: t('brews.ratio'), value: formatRatio(recipe.coffeeGrams, recipe.waterGrams) },
-    { label: t('brews.totalTime'), value: formatDuration(recipe.totalSeconds) },
-  ]
-})
+const facts = computed(() => recipeFacts(props.brew.recipe, props.nameOf))
 const added = computed(() => addedGrams(props.brew.recipe.pours))
-const technique = ({ technique }: Pour) =>
-  technique.mode === 'simple'
-    ? t(`pours.${technique.type}`)
-    : [technique.gramsPerSecond && `${formatNumber(technique.gramsPerSecond, language.value)} g/s`, technique.note]
-        .filter(Boolean)
-        .join(', ') || t('common.none')
 </script>
 
 <template>
@@ -61,9 +41,7 @@ const technique = ({ technique }: Pour) =>
           <span class="time readout">{{ formatDuration(pour.startSeconds) }}</span>
           <strong>{{ grams(pour.targetGrams) }}</strong>
           <span class="muted">{{ t('pours.adds', { grams: formatNumber(added[index] ?? 0, language) }) }}</span>
-          <span class="how">
-            {{ technique(pour) }} · {{ t('pours.turbulence') }}: {{ t(`pours.${pour.turbulence}`).toLowerCase() }}
-          </span>
+          <span class="how">{{ pourTechnique(pour) }}</span>
         </li>
       </ol>
     </section>

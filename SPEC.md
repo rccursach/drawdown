@@ -198,7 +198,7 @@ The SCA form also has Fragrance and Aftertaste sliders. They are left out becaus
 ## 8. Sharing
 
 1. "Share" opens a dialog with two switches: include bean info, and include notes and score. Both start on. **[proposed]**
-2. The app builds `#/share/<data>` and offers copy, plus the system share sheet where available.
+2. The app builds `#/share/<data>` and offers copy, plus the system share sheet where available. "Copy as text" copies the same content as plain text in the language of the app, for people and AI chats. It leaves out empty values and cannot be imported.
 3. Opening the link shows a read-only brew. It saves nothing.
 4. "Import" adds the brew to an existing bean, or to a new bean made from the link's bean info. If the link has no bean info, you type a name. A bean with the same name is preselected. **[proposed]**
 5. Importing a shared brew does not star its gear, since you may not own it. **[proposed]**

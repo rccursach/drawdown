@@ -10,6 +10,29 @@ test.beforeEach(async ({ page }) => {
 })
 test.afterEach(() => expect(pageErrors).toEqual([]))
 
+test('a brew copies as text, with only what was chosen', async ({ page, context }, { project }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await addBean(page, 'Las Flores', 'SEY')
+  await link(page, 'New brew').click()
+  await button(page, '2/5, Not good').click()
+  await page.getByLabel('Instructions').fill('Open the switch at 2:00.')
+  await page.getByLabel('Tasting notes').fill('Sour, thin')
+  await saveBrew(page)
+  await button(page, 'Share').click()
+  await button(page, 'Copy as text').click()
+  await expect(page.getByText('✓ Text copied.')).toBeVisible()
+  await page.screenshot({ path: `test-results/shots/${project.name}-share-text.png` })
+  const copied = () => page.evaluate(() => navigator.clipboard.readText())
+  expect(await copied()).toMatch(/^Bean: Las Flores\nRoaster: SEY\n[^]*Instructions:\nOpen the switch at 2:00\.\n\nScore: 2\/5, Not good\nTasting notes:\nSour, thin$/)
+
+  await page.getByLabel('Include bean info').uncheck()
+  await page.getByLabel('Include notes and score').uncheck()
+  await expect(page.getByText('✓ Text copied.')).toHaveCount(0)
+  await button(page, 'Copy as text').click()
+  await expect.poll(copied).toMatch(/^Date: [^]*Open the switch at 2:00\.$/)
+  await expectNoSidewaysScroll(page)
+})
+
 test('a shared brew opens in a clean browser and imports', async ({ page, browser }, { project }) => {
   await addBean(page, '<b>Las Flores</b>', 'SEY')
   await link(page, 'New brew').click()

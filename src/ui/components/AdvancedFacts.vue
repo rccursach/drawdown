@@ -2,53 +2,16 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { Brew } from '@/domain/entities'
-import { estimatedBeverageGrams, extractionYield } from '@/domain/extraction'
-import { CVA_INTENSITY } from '@/domain/limits'
-import { formatNumber } from '../format'
-import { usePreferencesStore } from '../stores/preferences'
+import { cvaFacts, tdsFacts, waterFacts } from '../brewFacts'
 import AdvancedSection from './AdvancedSection.vue'
-import { CVA_ATTRIBUTES } from './cvaAttributes'
 
 /** Read-only water, TDS and CVA. Shows nothing when a brew has none of them. */
 const props = defineProps<{ brew: Pick<Brew, 'recipe' | 'tds' | 'cva'> }>()
 const { t } = useI18n()
-const preferences = usePreferencesStore()
-const number = (value: number, digits = 1) => formatNumber(value, preferences.preferences.language, digits)
 
-const water = computed(() => {
-  const { water } = props.brew.recipe
-  if (!water) return null
-  const minerals = water.ppm === null ? '' : `${number(water.ppm)} ppm`
-  return { notes: water.notes, text: [water.name, minerals].filter(Boolean).join(', ') }
-})
-const tds = computed(() => {
-  const { recipe, tds } = props.brew
-  if (!tds) return null
-  const result = extractionYield(recipe, tds)
-  const weight = tds.beverageGrams ?? estimatedBeverageGrams(recipe.coffeeGrams, recipe.waterGrams)
-  return {
-    percent: `${number(tds.percent, 2)}%`,
-    yield: result === null ? t('common.none') : `${number(result)}%`,
-    beverage: `${number(weight)} g${tds.beverageGrams === null ? ` (${t('tds.estimate')})` : ''}`,
-  }
-})
-const attributes = computed(() => {
-  const { cva } = props.brew
-  if (!cva) return []
-  const descriptors = {
-    aroma: cva.aroma.descriptors.map((option) => t(`olfactory.${option}`)),
-    flavor: [
-      ...cva.flavor.descriptors.map((option) => t(`olfactory.${option}`)),
-      ...cva.flavor.mainTastes.map((option) => t(`mainTastes.${option}`)),
-    ],
-    acidity: [],
-    sweetness: [],
-    mouthfeel: cva.mouthfeel.descriptors.map((option) => t(`mouthfeel.${option}`)),
-  }
-  return CVA_ATTRIBUTES.map((key) => ({ key, ...cva[key], descriptors: descriptors[key].join(', ') })).filter(
-    ({ intensity, notes, descriptors }) => intensity !== null || notes || descriptors,
-  )
-})
+const water = computed(() => waterFacts(props.brew.recipe))
+const tds = computed(() => tdsFacts(props.brew))
+const attributes = computed(() => cvaFacts(props.brew.cva))
 const summary = computed(() =>
   [water.value?.text, tds.value && `${t('tds.yield')} ${tds.value.yield}`, attributes.value.length > 0 && 'CVA']
     .filter(Boolean)
@@ -86,7 +49,7 @@ const summary = computed(() =>
       <div v-for="attribute in attributes" :key="attribute.key">
         <dt>
           {{ t(`cva.${attribute.key}`) }}
-          <span v-if="attribute.intensity !== null">{{ attribute.intensity }}/{{ CVA_INTENSITY.max }}</span>
+          <span v-if="attribute.intensity !== null">{{ attribute.intensity }}</span>
         </dt>
         <dd v-if="attribute.descriptors" class="muted">{{ attribute.descriptors }}</dd>
         <dd v-if="attribute.notes" class="notes">{{ attribute.notes }}</dd>
